@@ -8,3 +8,5 @@
 - 2026-12-09 – Administrace ověřuje JWT z Cloudflare Access (podpis, platnost, issuer týmu). Až bude e-shop veřejný, zámek Access zůstane jen na `/admin*`; doporučeno doplnit `ACCESS_AUD`.
 - 2026-12-09 – Produkty se nemažou, jen archivují (DELETE = archived=1).
 - 2026-12-09 – Aktivní kolekce: status `aktivni`, nebo `priprava` s `publish_at` v minulosti (přednost má naplánovaná). Aktivace jiné kolekce přepne dosavadní na `doprodej`. `publish_at` se ukládá v UTC.
+- 2026-12-09 – Navigace podle Petra: hlavní menu = témata sezóny (podkolekce, např. Mikuláš a čert, Advent, Vánoce). Pod tématem podsložky podle druhu zboží (`products.category`: obleceni / doplnky / vychytavky). Výběr věku jen u oblečení (`age_from`, `age_to` v letech). Adresy `#tema-<slug>/<druh>/<od-do>` a `#vse/<druh>`.
+- 2026-12-09 – „Vychytávky“ a „Ruční výroba“ už nejsou témata: vychytávky jsou druh zboží, ruční výroba štítek/značka. Migrace 2 převedla ukázková data (jen podle původních slugů) a přidala téma Advent; úpravy dat běží ve stejné dávce jako změna schématu.

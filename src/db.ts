@@ -79,6 +79,10 @@ const MIGRATIONS: string[] = [
     sort INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );`,
+  // 2 – druh zboží (oblečení / doplňky / vychytávky) a věk dítěte u oblečení
+  `ALTER TABLE products ADD COLUMN category TEXT NOT NULL DEFAULT 'obleceni' CHECK (category IN ('obleceni','doplnky','vychytavky'));
+  ALTER TABLE products ADD COLUMN age_from INTEGER;
+  ALTER TABLE products ADD COLUMN age_to INTEGER`,
 ];
 
 let ready: Promise<void> | null = null;
@@ -94,12 +98,15 @@ async function migrate(env: Env) {
   const current = row?.v ?? 0;
   for (let i = current; i < MIGRATIONS.length; i++) {
     const statements = MIGRATIONS[i].split(/;\s*\n/).map((s) => s.trim()).filter(Boolean);
+    // úpravy ukázkových dat patří k verzi a proběhnou ve stejné dávce (všechno, nebo nic)
+    const data = i === 1 ? await sampleThemes(env) : [];
     await env.DB.batch([
       ...statements.map((s) => env.DB.prepare(s)),
+      ...data,
       env.DB.prepare("INSERT INTO _migrations (version) VALUES (?)").bind(i + 1),
     ]);
+    if (i === 0) await seed(env);
   }
-  if (current === 0) await seed(env);
 }
 
 // Ukázková zimní kolekce, aby e-shop nebyl prázdný. Petr ji v administraci upraví nebo smaže.
@@ -130,4 +137,49 @@ async function seed(env: Env) {
       (3, NULL, 'Bílá', '#FFFFFF', 10),
       (4, '104', 'Červená', '#C8553D', 2), (4, '116', 'Červená', '#C8553D', 1), (4, '128', 'Tmavě zelená', '#1F3A24', 3)`),
   ]);
+}
+
+// Verze 2 ukázkových dat: hlavní navigace = témata (Mikuláš a čert, Advent, Vánoce),
+// druh zboží je vlastnost produktu. Upraví jen původní ukázková data (podle slugů),
+// Petrova vlastní data nechá být.
+async function sampleThemes(env: Env): Promise<D1PreparedStatement[]> {
+  const db = env.DB;
+  const col = await db.prepare("SELECT id FROM collections WHERE slug = 'zima-2026'").first<{ id: number }>();
+  const sample = await db.prepare("SELECT 1 AS x FROM products WHERE slug = 'tricko-snehulak'").first();
+  if (!col || !sample) return [];
+  const c = col.id;
+  const sub = (slug: string) => `(SELECT id FROM subcollections WHERE collection_id = ${c} AND slug = '${slug}')`;
+  const prod = (slug: string) => `(SELECT id FROM products WHERE slug = '${slug}')`;
+  const variant = (slug: string, rows: string) =>
+    db.prepare(`INSERT INTO variants (product_id, size, color_name, color_hex, stock) SELECT ${prod(slug)}, * FROM (VALUES ${rows}) WHERE NOT EXISTS (SELECT 1 FROM variants WHERE product_id = ${prod(slug)})`);
+  return [
+    db.prepare("UPDATE products SET category = 'vychytavky' WHERE slug = 'hrnek-stromecek'"),
+    db.prepare("UPDATE products SET category = 'doplnky' WHERE slug = 'satek-vlocka'"),
+    db.prepare("UPDATE products SET age_from = 2, age_to = 7 WHERE slug = 'tricko-snehulak'"),
+    db.prepare("UPDATE products SET age_from = 4, age_to = 8 WHERE slug = 'mikina-certik'"),
+    // nové téma Advent mezi Mikulášem a Vánoci
+    db.prepare(`INSERT OR IGNORE INTO subcollections (collection_id, slug, name, color, icon, sort) VALUES (${c}, 'advent', 'Advent', '#D9A62E', 'candle', 2)`),
+    db.prepare(`UPDATE subcollections SET sort = 3 WHERE id = ${sub("vanoce")}`),
+    // „Vychytávky“ a „Ruční výroba“ už nejsou témata: produkty z nich přejdou do Vánoc
+    db.prepare(`INSERT OR IGNORE INTO product_placements (product_id, subcollection_id, badge, sort)
+      SELECT pp.product_id, ${sub("vanoce")}, pp.badge, pp.sort FROM product_placements pp
+      WHERE pp.subcollection_id IN (${sub("vychytavky")}, ${sub("rucni-vyroba")}) AND ${sub("vanoce")} IS NOT NULL`),
+    db.prepare(`DELETE FROM product_placements WHERE subcollection_id IN (${sub("vychytavky")}, ${sub("rucni-vyroba")}) AND ${sub("vanoce")} IS NOT NULL`),
+    db.prepare(`DELETE FROM subcollections WHERE id IN (${sub("vychytavky")}, ${sub("rucni-vyroba")}) AND ${sub("vanoce")} IS NOT NULL`),
+    // pár ukázkových produktů navíc, ať má každé téma oblečení i vychytávky
+    db.prepare(`INSERT OR IGNORE INTO products (slug, name, description, brand_id, origin, material, care, price_czk, illustration, bg, category, age_from, age_to) VALUES
+      ('tricko-ctyri-svicky', 'Tričko Čtyři svíčky', 'Dětské tričko s adventním věncem.', 1, 'vlastni-design', '100 % bavlna', 'Prát na 30 °C naruby', 349, 'tee', '#FFF4D6', 'obleceni', 3, 9),
+      ('adventni-kalendar', 'Adventní kalendář k naplnění', 'Látkový kalendář s 24 kapsičkami, plní se každý rok znovu.', 1, 'vlastni-vyroba', 'Bavlna, filc', 'Prát v ruce', 690, 'calendar', '#F7E6DB', 'vychytavky', NULL, NULL),
+      ('hrnek-certik', 'Hrnek Čertík', 'Keramický hrnek s čertíkem pro malé zlobivce.', 1, 'vlastni-znacka', 'Keramika', 'Lze mýt v myčce', 199, 'mug', '#FBE3DA', 'vychytavky', NULL, NULL),
+      ('cepice-mikulas', 'Čepice Mikuláš', 'Teplá dětská čepice s bambulí.', 2, 'tvurkyne', 'Akryl, vlna', 'Prát v ruce', 320, 'hat', '#EEF6EA', 'doplnky', NULL, NULL)`),
+    db.prepare(`INSERT OR IGNORE INTO product_placements (product_id, subcollection_id, badge, sort) VALUES
+      (${prod("tricko-ctyri-svicky")}, ${sub("advent")}, 'novinka', 5),
+      (${prod("adventni-kalendar")}, ${sub("advent")}, 'tip-na-darek', 6),
+      (${prod("hrnek-certik")}, ${sub("mikulas-a-cert")}, NULL, 7),
+      (${prod("cepice-mikulas")}, ${sub("mikulas-a-cert")}, 'rucni-vyroba', 8)`),
+    variant("tricko-ctyri-svicky", "('104', 'Máslová', '#F2CF6B', 4), ('116', 'Máslová', '#F2CF6B', 3), ('128', 'Máslová', '#F2CF6B', 2)"),
+    variant("adventni-kalendar", "(NULL, 'Červená', '#C62828', 5)"),
+    variant("hrnek-certik", "(NULL, 'Bílá', '#FFFFFF', 8)"),
+    variant("cepice-mikulas", "(NULL, 'Červená', '#C62828', 3), (NULL, 'Zelená', '#4E8F5A', 2)"),
+  ];
 }

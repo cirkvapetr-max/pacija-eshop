@@ -5,8 +5,9 @@ const SEASONS = { zima: "Zima", jaro: "Jaro", leto: "Léto", podzim: "Podzim" };
 const STATUSES = { priprava: "Příprava", aktivni: "Aktivní", doprodej: "Doprodej", archiv: "Archiv" };
 const ORIGINS = { "vlastni-design": "Vlastní design na koupeném zboží", "vlastni-vyroba": "Vlastní výroba", "vlastni-znacka": "Koupené zboží s mou značkou", "tvurkyne": "Zboží tvůrkyně (její značka)" };
 const BADGES = { "": "— bez štítku —", "novinka": "Novinka", "rucni-vyroba": "Ruční výroba", "tip-na-darek": "Tip na dárek", "doprodej": "Doprodej" };
-const ICONS = { hat: "Čepice (Mikuláš)", tree: "Stromek", cup: "Hrnek", heart: "Srdce", pumpkin: "Dýně", flower: "Květina", sun: "Slunce", leaf: "List" };
-const ILLUS = { "": "— žádná —", tee: "Tričko", scarf: "Šátek", mug: "Hrnek", devil: "Čertík" };
+const ICONS = { hat: "Čepice (Mikuláš)", tree: "Stromek", cup: "Hrnek", heart: "Srdce", candle: "Svíčka (advent)", pumpkin: "Dýně", flower: "Květina", sun: "Slunce", leaf: "List" };
+const ILLUS = { "": "— žádná —", tee: "Tričko", scarf: "Šátek", mug: "Hrnek", devil: "Čertík", calendar: "Kalendář", hat: "Čepice" };
+const CATS = { obleceni: "Oblečení", doplnky: "Doplňky (šátky, čepice…)", vychytavky: "Vychytávky" };
 
 let D = null;           // data z /api/admin/overview
 let tab = "products";
@@ -43,13 +44,13 @@ function productsView() {
   }).join("<br>");
   const stock = (pid) => D.variants.filter((v) => v.product_id === pid).reduce((a, v) => a + v.stock, 0);
   return `<div class="bar"><h2>Produkty</h2><button id="new-product">+ Nový produkt</button></div>
-  <table><tr><th></th><th>Název</th><th>Značka</th><th>Cena</th><th>Sklad</th><th>Zařazení</th></tr>
+  <table><tr><th></th><th>Název</th><th>Druh</th><th>Značka</th><th>Cena</th><th>Sklad</th><th>Zařazení</th></tr>
   ${D.products.map((p) => {
     const img = D.images.find((i) => i.product_id === p.id);
     return `<tr class="click ${p.archived ? "arch" : ""}" data-id="${p.id}">
       <td>${img ? `<img src="/img/${img.id}" style="width:44px;height:44px;object-fit:cover;border-radius:8px">` : ""}</td>
       <td><b>${esc(p.name)}</b>${p.archived ? ' <span class="pill archiv">archiv</span>' : ""}</td>
-      <td>${esc(brand(p.brand_id))}</td><td>${p.price_czk} Kč</td><td>${stock(p.id)} ks</td><td>${where(p.id) || "<i>nezařazeno</i>"}</td></tr>`;
+      <td>${esc((CATS[p.category] || "").split(" (")[0])}</td><td>${esc(brand(p.brand_id))}</td><td>${p.price_czk} Kč</td><td>${stock(p.id)} ks</td><td>${where(p.id) || "<i>nezařazeno</i>"}</td></tr>`;
   }).join("")}</table>`;
 }
 
@@ -66,6 +67,8 @@ function productForm(p) {
     <label>Adresa (slug)<input name="slug" required pattern="[a-z0-9-]+" value="${esc(p.slug)}" placeholder="vyplní se z názvu"></label>
     <label>Cena (Kč)<input name="price_czk" type="number" min="0" required value="${esc(p.price_czk ?? "")}"></label>
     <label>Značka<select name="brand_id">${D.brands.map((b) => `<option value="${b.id}" ${b.id === p.brand_id ? "selected" : ""}>${esc(b.name)}</option>`).join("")}</select></label>
+    <label>Druh zboží<select name="category">${opts(CATS, p.category || "obleceni")}</select></label>
+    <label>Věk dítěte od–do (let, jen u oblečení)<span style="display:flex;gap:8px"><input name="age_from" type="number" min="0" max="18" value="${esc(p.age_from ?? "")}" placeholder="od"><input name="age_to" type="number" min="0" max="18" value="${esc(p.age_to ?? "")}" placeholder="do"></span></label>
     <label>Původ zboží<select name="origin">${opts(ORIGINS, p.origin)}</select></label>
     <label>Ilustrace (když chybí fotka)<select name="illustration">${opts(ILLUS, p.illustration)}</select></label>
     <label>Barva pozadí karty<input name="bg" type="color" value="${esc(p.bg || "#EEF6EA")}"></label>
@@ -84,8 +87,8 @@ function productForm(p) {
     <table class="vtable" id="vtable"><tr><th>Velikost</th><th>Barva (název)</th><th>Barva</th><th>Kód (SKU)</th><th>Skladem ks</th><th></th></tr>
     ${(vars.length ? vars : [{}]).map(vrow).join("")}</table>
     <div class="bar" style="margin-top:10px"><button class="sec" id="addv">+ Řádek</button><button id="savev">Uložit varianty</button></div></div>
-  <div class="card"><h3>Zařazení do kolekcí</h3><p class="hint">Zaškrtni podkolekce, kde se má produkt zobrazit. Stejný produkt můžeš zařadit i do kolekce v dalším roce.</p>
-    <table id="ptable"><tr><th></th><th>Kolekce › podkolekce</th><th>Štítek</th><th>Pořadí</th></tr>
+  <div class="card"><h3>Zařazení do témat</h3><p class="hint">Zaškrtni témata, kde se má produkt zobrazit. Stejný produkt můžeš zařadit i do kolekce v dalším roce.</p>
+    <table id="ptable"><tr><th></th><th>Kolekce › téma</th><th>Štítek</th><th>Pořadí</th></tr>
     ${subsByCol.map(({ c, subs }) => subs.map((s) => { const x = pl(s.id); return `<tr data-sid="${s.id}">
       <td><input type="checkbox" ${x ? "checked" : ""}></td><td>${esc(c.label)} <span class="pill ${c.status}">${STATUSES[c.status]}</span> › <b>${esc(s.name)}</b></td>
       <td><select>${opts(BADGES, x?.badge || "")}</select></td><td><input type="number" style="width:70px" value="${x?.sort ?? 0}"></td></tr>`; }).join("")).join("")}
@@ -111,6 +114,7 @@ function bindProductForm(p) {
     e.preventDefault();
     const body = formData(e.target);
     body.price_czk = Number(body.price_czk); body.brand_id = Number(body.brand_id);
+    for (const k of ["age_from", "age_to"]) body[k] = body.category === "obleceni" && body[k] !== "" ? Number(body[k]) : null;
     try {
       if (p.id) { await api(`products/${p.id}`, { method: "PUT", body }); toast("Uloženo"); await load(); openProduct(p.id); }
       else { const r = await api("products", { method: "POST", body }); toast("Produkt vytvořen"); await load(); openProduct(r.id); }
@@ -169,7 +173,7 @@ function collectionsView() {
       <label class="wide">Červený pruh nahoře<input name="top_bar" value="${esc(c.top_bar)}"></label>
       <div class="wide"><button>Uložit kolekci</button></div>
     </form>
-    <h3>Podkolekce (témata)</h3>
+    <h3>Témata (hlavní menu e-shopu)</h3>
     <table><tr><th>Název</th><th>Slug</th><th>Barva</th><th>Ikona</th><th>Pořadí</th><th></th></tr>
     ${D.subcollections.filter((s) => s.collection_id === c.id).map((s) => `<tr data-sub="${s.id}">
       <td><input name="name" value="${esc(s.name)}"></td><td><input name="slug" value="${esc(s.slug)}"></td>

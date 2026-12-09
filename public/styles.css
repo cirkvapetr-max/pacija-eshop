@@ -40,10 +40,10 @@ h1,h2,.logo{font-family:Fredoka,Nunito,sans-serif}
 .theme .circle{width:clamp(96px,12vw,150px);aspect-ratio:1;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 0 rgba(31,58,36,.12);transition:transform .15s}
 .theme:hover .circle{transform:translateY(-4px)}
 .theme svg{width:45%}
-.ages{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:30px;background:var(--sage-light);border-radius:20px;padding:16px 22px}
+.ages{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 24px;background:var(--sage-light);border-radius:20px;padding:16px 22px}
 .ages b{font-family:Fredoka;font-size:20px;font-weight:600;margin-right:12px}
-.ages button{background:#fff;border-radius:999px;padding:9px 20px;font-weight:800;font-size:15px;border:2px solid var(--border);color:var(--ink)}
-.ages button:hover{border-color:var(--green)}
+.ages a{background:#fff;border-radius:999px;padding:9px 20px;font-weight:800;font-size:15px;border:2px solid var(--border);color:var(--ink)}
+.ages a:hover{border-color:var(--green)}
 
 .products{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
 .card{background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:0 4px 18px rgba(31,58,36,.08)}
@@ -107,3 +107,12 @@ span.fav{display:flex;align-items:center;justify-content:center}
 .theme.on .circle{box-shadow:0 0 0 5px var(--neon),0 8px 0 rgba(31,58,36,.12)}
 .show-all{font-family:Nunito,sans-serif;font-size:16px;font-weight:800;color:var(--green);margin-left:12px}
 #produkty{scroll-margin-top:90px}
+.ages[hidden]{display:none}
+.ages a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.cat-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:-4px 0 20px}
+.cat-tabs:empty{display:none}
+.cat-tabs a{padding:10px 20px;border-radius:999px;background:#fff;border:2px solid var(--border);font-weight:800;font-size:16px;color:var(--ink)}
+.cat-tabs a:hover{border-color:var(--green)}
+.cat-tabs a.on{background:var(--green);border-color:var(--green);color:#fff}
+.cat-tabs small{font-weight:700;opacity:.65;margin-left:4px}
+.empty{grid-column:1/-1;color:var(--muted,#5b6b5e)}

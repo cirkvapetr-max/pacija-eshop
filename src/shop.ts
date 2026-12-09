@@ -13,7 +13,7 @@ export async function activeCollection(env: Env, previewId?: number) {
   if (!col) return null;
   const subs = (await env.DB.prepare("SELECT id, slug, name, color, icon FROM subcollections WHERE collection_id = ? ORDER BY sort, id").bind(col.id).all<any>()).results;
   const products = (await env.DB.prepare(`
-    SELECT p.id, p.slug, p.name, p.price_czk, p.illustration, p.bg, p.origin, b.name AS brand,
+    SELECT p.id, p.slug, p.name, p.price_czk, p.illustration, p.bg, p.origin, p.category, p.age_from, p.age_to, b.name AS brand,
            pp.badge, s.slug AS subcollection,
            (SELECT id FROM images i WHERE i.product_id = p.id ORDER BY sort, id LIMIT 1) AS image_id
     FROM product_placements pp

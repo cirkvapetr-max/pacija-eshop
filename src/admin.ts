@@ -6,7 +6,7 @@ const TABLES: Record<string, string[]> = {
   collections: ["slug", "season", "year", "label", "headline", "subline", "top_bar", "publish_at", "status"],
   subcollections: ["collection_id", "slug", "name", "color", "icon", "sort"],
   brands: ["name", "bio"],
-  products: ["slug", "name", "description", "brand_id", "origin", "material", "care", "gpsr_manufacturer", "gpsr_warnings", "price_czk", "vat_rate", "archived", "illustration", "bg"],
+  products: ["slug", "name", "description", "brand_id", "origin", "material", "care", "gpsr_manufacturer", "gpsr_warnings", "price_czk", "vat_rate", "archived", "illustration", "bg", "category", "age_from", "age_to"],
 };
 
 const MAX_IMAGE = 1_500_000; // bajtů; administrace fotky předem zmenší

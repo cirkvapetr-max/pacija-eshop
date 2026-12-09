@@ -71,6 +71,8 @@ async function initProduct() {
 
   // detaily
   const rows = [
+    ["Druh", CATEGORIES[p.category]],
+    ["Věk", p.age_from != null ? `${p.age_from}–${p.age_to ?? ""} let` : null],
     ["Původ", ORIGINS[p.origin]],
     ["Materiál", p.material],
     ["Péče", p.care],

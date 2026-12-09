@@ -39,7 +39,7 @@ async function init() {
   document.title = `Pacija – ${col.label.toLowerCase()}`;
 
   const seasonName = { zima: "Zima", jaro: "Jaro", leto: "Léto", podzim: "Podzim" }[col.season];
-  $("main-nav").innerHTML = `<a href="#" data-all>${seasonName}</a>` +
+  $("main-nav").innerHTML = `<a href="#vse" data-all>Vše · ${seasonName}</a>` +
     col.subcollections.map((s) => `<a href="#tema-${esc(s.slug)}">${esc(s.name)}</a>`).join("");
 
   $("themes").innerHTML = col.subcollections.map((s) =>
@@ -60,23 +60,50 @@ async function init() {
       </div>
     </a>`;
 
-  // Filtr podle tématu: adresa #tema-<slug>
-  function showTheme(scroll) {
-    const slug = location.hash.startsWith("#tema-") ? decodeURIComponent(location.hash.slice(6)) : null;
-    const theme = col.subcollections.find((s) => s.slug === slug);
-    const list = theme ? col.products.filter((p) => (p.subcollections || [p.subcollection]).includes(theme.slug)) : col.products;
+  // Adresa určuje, co se zobrazí: #tema-<téma>/<druh zboží>/<věk>, nebo #vse/<druh>/<věk>
+  const ageKey = (a) => `${a[0]}-${a[1]}`;
+  function parse() {
+    const parts = decodeURIComponent(location.hash.slice(1)).split("/");
+    const theme = parts[0].startsWith("tema-") ? col.subcollections.find((s) => s.slug === parts[0].slice(5)) || null : null;
+    const cat = CATEGORIES[parts[1]] ? parts[1] : null;
+    const age = cat === "obleceni" ? AGES.find((a) => ageKey(a) === parts[2]) || null : null;
+    return { theme, cat, age, filtered: parts[0].startsWith("tema-") || parts[0] === "vse" };
+  }
+  const link = (theme, cat, age) => "#" + [theme ? `tema-${theme.slug}` : "vse", cat, age && ageKey(age)].filter(Boolean).join("/");
+  const inTheme = (p, theme) => !theme || (p.subcollections || [p.subcollection]).includes(theme.slug);
+  const fitsAge = (p, age) => !age || p.age_from == null || (p.age_from <= age[1] && (p.age_to ?? 99) >= age[0]);
+
+  function show(scroll) {
+    const { theme, cat, age, filtered } = parse();
+    const base = col.products.filter((p) => inTheme(p, theme));
+    const list = base.filter((p) => (!cat || p.category === cat) && fitsAge(p, age));
+
     $("products-title").innerHTML = theme
-      ? `${esc(theme.name)} <a class="show-all" href="#">← zobrazit vše</a>`
-      : "Nejoblíbenější teď";
+      ? `${esc(theme.name)} <a class="show-all" href="#vse">← všechna témata</a>`
+      : (filtered ? `Celá ${esc(col.label.toLowerCase())}` : "Nejoblíbenější teď");
+
+    // podsložky tématu: Vše / Oblečení / Doplňky / Vychytávky (jen ty, kde něco je)
+    const cats = Object.keys(CATEGORIES).filter((c) => base.some((p) => p.category === c));
+    $("cat-tabs").innerHTML = cats.length > 1 || cat
+      ? [`<a href="${link(theme)}" class="${!cat ? "on" : ""}">Vše <small>${base.length}</small></a>`,
+         ...cats.map((c) => `<a href="${link(theme, c)}" class="${cat === c ? "on" : ""}">${CATEGORIES[c]} <small>${base.filter((p) => p.category === c).length}</small></a>`)].join("")
+      : "";
+    // výběr věku jen u oblečení
+    $("ages").hidden = cat !== "obleceni";
+    $("ages").innerHTML = `<b>Pro jaký věk?</b>` +
+      [`<a href="${link(theme, "obleceni")}" class="${!age ? "on" : ""}">Všechny</a>`,
+       ...AGES.map((a) => `<a href="${link(theme, "obleceni", a)}" class="${age === a ? "on" : ""}">${a[2]}</a>`)].join("");
+
     $("products").innerHTML = list.map(card).join("") ||
-      (theme ? "<p>V tomto tématu zatím nejsou žádné produkty.</p>" : "<p>V této kolekci zatím nejsou žádné produkty.</p>");
+      `<p class="empty">${age ? "Pro tento věk tu zatím nic není." : theme ? "V tomto tématu tu zatím nic není." : "Zatím tu nejsou žádné produkty."}</p>`;
+
     document.querySelectorAll("#main-nav a").forEach((a) =>
-      a.classList.toggle("active", theme ? a.getAttribute("href") === `#tema-${theme.slug}` : a.hasAttribute("data-all")));
+      a.classList.toggle("active", theme ? a.getAttribute("href") === `#tema-${theme.slug}` : filtered && a.hasAttribute("data-all")));
     document.querySelectorAll("#themes .theme").forEach((a) =>
       a.classList.toggle("on", !!theme && a.getAttribute("href") === `#tema-${theme.slug}`));
-    if (scroll && theme) document.getElementById("produkty").scrollIntoView({ behavior: "smooth" });
+    if (scroll && filtered) document.getElementById("produkty").scrollIntoView({ behavior: "smooth" });
   }
-  window.addEventListener("hashchange", () => showTheme(true));
-  showTheme(location.hash.startsWith("#tema-"));
+  window.addEventListener("hashchange", () => show(true));
+  show(parse().filtered);
 }
 init();
