@@ -5,8 +5,11 @@ const SEASONS = { zima: "Zima", jaro: "Jaro", leto: "Léto", podzim: "Podzim" };
 const STATUSES = { priprava: "Příprava", aktivni: "Aktivní", doprodej: "Doprodej", archiv: "Archiv" };
 const ORIGINS = { "vlastni-design": "Vlastní design na koupeném zboží", "vlastni-vyroba": "Vlastní výroba", "vlastni-znacka": "Koupené zboží s mou značkou", "tvurkyne": "Zboží tvůrkyně (její značka)" };
 const BADGES = { "": "— bez štítku —", "novinka": "Novinka", "rucni-vyroba": "Ruční výroba", "tip-na-darek": "Tip na dárek", "doprodej": "Doprodej" };
-const ICONS = { hat: "Čepice (Mikuláš)", tree: "Stromek", cup: "Hrnek", heart: "Srdce", candle: "Svíčka (advent)", pumpkin: "Dýně", flower: "Květina", sun: "Slunce", leaf: "List" };
-const ILLUS = { "": "— žádná —", tee: "Tričko", scarf: "Šátek", mug: "Hrnek", devil: "Čertík", calendar: "Kalendář", hat: "Čepice" };
+const ICONS = { hat: "Mikulášská čepice", candle: "Svíčka (advent)", tree: "Stromek", sled: "Sáňky", egg: "Vajíčko", flower: "Květina", umbrella: "Deštník", heart: "Srdce", balloon: "Balónky", boat: "Loďka", tent: "Stan", icecream: "Zmrzlina", backpack: "Batoh", kite: "Drak", pumpkin: "Dýně", lantern: "Lampion", sun: "Slunce", leaf: "List", cup: "Hrnek" };
+const ILLUS = { "": "— žádná —", "tee": "Tričko – sněhulák", "tee:bunny": "Tričko – zajíček", "tee:flower": "Tričko – kytička", "tee:sun": "Tričko – sluníčko", "tee:fish": "Tričko – rybka", "tee:kite": "Tričko – drak", "tee:pumpkin": "Tričko – dýně", "tee:leaf": "Tričko – lístek",
+  "hoodie:leaf": "Mikina – lístek", "hoodie:flower": "Mikina – kytička", "hoodie:snowman": "Mikina – sněhulák", "devil": "Čertík",
+  "mug": "Hrnek – stromeček", "mug:snowman": "Hrnek – sněhulák", "mug:flower": "Hrnek – kytička", "mug:sun": "Hrnek – sluníčko", "mug:pumpkin": "Hrnek – dýně",
+  "scarf": "Šátek", "hat": "Mikulášská čepice", "beanie": "Čepice s bambulí", "boots": "Holínky", "bottle": "Láhev", "lunch": "Svačinový box", "calendar": "Kalendář" };
 const CATS = { obleceni: "Oblečení", doplnky: "Doplňky (šátky, čepice…)", vychytavky: "Vychytávky" };
 
 let D = null;           // data z /api/admin/overview
@@ -154,8 +157,19 @@ function openProduct(id) {
 }
 
 /* ---------- KOLEKCE ---------- */
+function seasonSwitch() {
+  const active = D.collections.find((c) => c.status === "aktivni");
+  return `<div class="card season-switch"><h3>Přepnout e-shop na sezónu</h3>
+    <p class="hint">Jedno kliknutí přepne celý e-shop: obrázek nahoře, barvy, témata v menu i produkty. Dosavadní kolekce přejde do doprodeje.</p>
+    <div class="seasons">${Object.entries(SEASONS).map(([k, name]) => {
+      const c = D.collections.filter((x) => x.season === k && x.status !== "archiv").sort((a, b) => b.year - a.year || b.id - a.id)[0];
+      if (!c) return `<button class="season ${k}" disabled>${name}<small>žádná kolekce</small></button>`;
+      const on = active && active.id === c.id;
+      return `<button class="season ${k} ${on ? "on" : ""}" ${on ? "disabled" : `data-switch="${c.id}"`}>${name}<small>${on ? "✓ teď v e-shopu" : esc(c.label)}</small></button>`;
+    }).join("")}</div></div>`;
+}
 function collectionsView() {
-  return `<div class="bar"><h2>Sezónní kolekce</h2><button id="new-col">+ Nová kolekce</button></div>
+  return `${seasonSwitch()}<div class="bar"><h2>Sezónní kolekce</h2><button id="new-col">+ Nová kolekce</button></div>
   <p class="hint">V e-shopu je vidět vždy jen <b>aktivní</b> kolekce. Kolekce v přípravě se zveřejní sama k datu „Zveřejnit od“, nebo ji aktivuješ ručně. Předchozí aktivní se přepne na doprodej.</p>
   ${D.collections.map((c) => `<div class="card">
     <div class="bar"><h3 style="margin:0">${esc(c.label)}</h3><span class="pill ${c.status}">${STATUSES[c.status]}</span>
@@ -195,6 +209,11 @@ function bindCollections() {
     e.preventDefault(); const body = formData(f); body.year = Number(body.year);
     body.publish_at = body.publish_at ? new Date(body.publish_at).toISOString().slice(0, 19).replace("T", " ") : null; // ukládá se v UTC
     try { await api(`collections/${f.dataset.col}`, { method: "PUT", body }); await load(); render(); toast("Kolekce uložena"); } catch (err) { toast(err.message, true); }
+  });
+  document.querySelectorAll("[data-switch]").forEach((b) => b.onclick = async () => {
+    const c = D.collections.find((x) => x.id === Number(b.dataset.switch));
+    if (!confirm(`Přepnout e-shop na ${c.label}? Dosavadní kolekce přejde do doprodeje.`)) return;
+    try { await api(`collections/${c.id}/activate`, { method: "POST" }); await load(); render(); toast(`E-shop teď ukazuje ${c.label}`); } catch (err) { toast(err.message, true); }
   });
   document.querySelectorAll("[data-activate]").forEach((b) => b.onclick = async () => {
     if (!confirm("Aktivovat tuto kolekci? Dosavadní aktivní kolekce přejde do doprodeje.")) return;

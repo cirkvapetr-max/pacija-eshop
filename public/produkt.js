@@ -37,7 +37,7 @@ async function initProduct() {
     showImg(p.images[0]);
   } else {
     const firstColor = p.variants.find((v) => v.color_hex)?.color_hex || "#4E8F5A";
-    main.innerHTML = (ILLUSTRATIONS[p.illustration] || (() => ""))(firstColor);
+    main.innerHTML = illustration(p.illustration, firstColor);
   }
 
   // varianty
