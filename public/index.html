@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pacija – oblečení pro děti a vychytávky do domácnosti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<div class="topbar" id="topbar">&nbsp;</div>
+<header class="site-header">
+  <a class="logo" href="/">Paci<i>j</i>a</a>
+  <nav class="main-nav" id="main-nav" aria-label="Hlavní menu"></nav>
+  <label class="search"><span aria-hidden="true">🔍</span><input type="search" placeholder="Hledat…" aria-label="Hledat"></label>
+  <a class="cart" href="#kosik">Košík · <span id="cart-count">0</span></a>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <svg class="hero-scene" id="hero-scene" viewBox="0 0 1280 470" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+    <div class="hero-text">
+      <span class="hero-label" id="hero-label"></span>
+      <h1 id="hero-title"></h1>
+      <p id="hero-subline"></p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#produkty">Prohlédnout kolekci</a>
+        <a class="btn-outline" href="#temata">Tipy na dárky</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="temata">
+    <h2>Vyber si téma</h2>
+    <div class="themes" id="themes"></div>
+    <div class="ages">
+      <b>Pro koho hledáš?</b>
+      <button>0–2 roky</button><button>3–5 let</button><button>6–8 let</button><button>9–12 let</button><button>Dárek pro celou rodinu</button>
+    </div>
+  </section>
+
+  <section class="section" id="produkty">
+    <h2 id="products-title">Nejoblíbenější teď</h2>
+    <div class="products" id="products"></div>
+  </section>
+
+  <section class="trust">
+    <span>Vlastní design</span><span>Malé série</span><span>Zásilkovna i Balíkovna</span><span>14 dní na vrácení</span>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>© Pacija · Ukázková verze e-shopu ve výstavbě</p>
+</footer>
+</body>
+</html>
