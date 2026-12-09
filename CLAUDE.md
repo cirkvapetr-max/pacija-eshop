@@ -4,7 +4,10 @@ Zadání: `Documents/AI/E-shop/prompt.md`. Pravidla: `Documents/AI/E-shop/instru
 
 ## Architektura
 - Jeden Cloudflare Worker `pacija` (účet e-shopu, ne PPClan): statické soubory z `public/` + API v `src/worker.ts` (`/api/*`, `run_worker_first`).
-- Fáze 1: katalog napevno v `src/catalog.ts`. Fáze 2: Cloudflare D1 (`db/schema.sql`), administrace za Cloudflare Access.
+- Data v Cloudflare D1 `pacija-db` (binding `DB`). Schéma = pole `MIGRATIONS` v `src/db.ts`, spouští se samo při prvním požadavku (Petr nic nespouští); nová změna = nová položka na konci pole. Při prázdné DB se založí ukázková zimní kolekce.
+- Fotky produktů v D1 (tabulka `images`, BLOB), administrace je zmenší na max. 1200 px WebP. Servíruje `/img/<id>`.
+- Administrace `/admin/` + API `/api/admin/*`: ověření JWT z Cloudflare Access (`src/access.ts`, tým `ACCESS_TEAM`, volitelně `ACCESS_AUD`). Lokálně `.dev.vars` s `DEV_ADMIN=1`.
+- Stránka produktu `/produkt/<slug>` (`public/produkt.html`, `produkt.js`). Náhled kolekce `/?preview=<id>` (jen pro přihlášené).
 - Frontend bez frameworku: `public/index.html`, `styles.css`, `app.js`. Vzhled podle schváleného návrhu D2 (`E-shop/navrhy-vzhledu/D2-navrh-zeleny.png`).
 
 ## Příkazy

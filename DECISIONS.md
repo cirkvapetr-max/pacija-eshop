@@ -3,3 +3,8 @@
 - 2026-12-09 – Frontend fáze 1 bez frameworku (čisté HTML/CSS/JS): žádný build krok, Workers Builds jen spustí `wrangler deploy`.
 - 2026-12-09 – Fáze 1 bez D1: katalog v kódu, aby šlo nasadit bez ručního zakládání databáze. D1 ve fázi 2.
 - 2026-12-09 – Stránka má `noindex`, dokud e-shop není hotový.
+- 2026-12-09 – Fáze 2: migrace D1 spouští sám Worker (tabulka `_migrations`), aby Petr nemusel měnit deploy příkaz ani nic spouštět.
+- 2026-12-09 – Fotky v D1 místo R2: R2 vyžaduje platební kartu na účtu; na ~20 produktů s fotkami zmenšenými na WebP (~100–300 kB) D1 stačí. Případný přechod na R2 později.
+- 2026-12-09 – Administrace ověřuje JWT z Cloudflare Access (podpis, platnost, issuer týmu). Až bude e-shop veřejný, zámek Access zůstane jen na `/admin*`; doporučeno doplnit `ACCESS_AUD`.
+- 2026-12-09 – Produkty se nemažou, jen archivují (DELETE = archived=1).
+- 2026-12-09 – Aktivní kolekce: status `aktivni`, nebo `priprava` s `publish_at` v minulosti (přednost má naplánovaná). Aktivace jiné kolekce přepne dosavadní na `doprodej`. `publish_at` se ukládá v UTC.

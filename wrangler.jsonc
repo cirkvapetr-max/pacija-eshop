@@ -8,11 +8,17 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/img/*", "/admin", "/admin/*", "/produkt/*"]
   },
   "workers_dev": true,
   // Náhledové adresy vypnuté: nebyly by chráněné zámkem Cloudflare Access
   "preview_urls": false,
-  "observability": { "enabled": true }
-  // Fáze 2: databáze D1 (binding "DB"), viz db/schema.sql a DECISIONS.md
+  "observability": { "enabled": true },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "pacija-db", "database_id": "dcadd398-d60c-4cf2-9727-8270fea447b0" }
+  ],
+  "vars": {
+    // Tým Cloudflare Zero Trust (Access) – ověřování administrace
+    "ACCESS_TEAM": "blue-breeze-b8b9"
+  }
 }

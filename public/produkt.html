@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Produkt – Pacija</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<script src="/shared.js" defer></script>
+<script src="/produkt.js" defer></script>
+</head>
+<body>
+<div class="topbar" id="topbar">Ukázková verze e-shopu · obsah a ceny jsou zatím jen ilustrační</div>
+<header class="site-header">
+  <a class="logo" href="/">Paci<i>j</i>a</a>
+  <nav class="main-nav" aria-label="Hlavní menu"><a href="/">← Zpět na kolekci</a></nav>
+  <a class="cart" href="#kosik">Košík · <span id="cart-count">0</span></a>
+</header>
+<main>
+  <div class="product-page" id="product">
+    <div class="gallery"><div class="main" id="main-img"></div><div class="thumbs" id="thumbs"></div></div>
+    <div class="pinfo">
+      <span class="hero-label" id="p-badge" hidden></span>
+      <h1 id="p-name">Načítám…</h1>
+      <div class="brand" id="p-brand"></div>
+      <div class="price" id="p-price"></div>
+      <p class="desc" id="p-desc"></p>
+      <div class="opt" id="opt-color" hidden><b>Barva</b><div class="choices"></div></div>
+      <div class="opt" id="opt-size" hidden><b>Velikost</b><div class="choices"></div></div>
+      <div class="stock" id="p-stock"></div>
+      <button class="btn-primary" id="add-to-cart" disabled title="Košík připravujeme">Do košíku (připravujeme)</button>
+      <dl class="details" id="p-details"></dl>
+    </div>
+  </div>
+</main>
+<footer class="site-footer"><p>© Pacija · Ukázková verze e-shopu ve výstavbě</p></footer>
+</body>
+</html>

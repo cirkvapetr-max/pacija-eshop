@@ -77,3 +77,30 @@ h1,h2,.logo{font-family:Fredoka,Nunito,sans-serif}
   .products{grid-template-columns:1fr 1fr}
   .card h3{font-size:15px}
 }
+
+/* fáze 2 */
+a.card{display:block;color:inherit}
+.card .pic img{width:100%;height:100%;object-fit:cover}
+span.fav{display:flex;align-items:center;justify-content:center}
+
+/* stránka produktu */
+.product-page{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;padding:34px clamp(16px,4vw,48px)}
+.gallery .main{border-radius:var(--radius);aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--sage-light)}
+.gallery .main img{width:100%;height:100%;object-fit:cover}.gallery .main svg{width:55%}
+.thumbs{display:flex;gap:10px;margin-top:12px}.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:12px;cursor:pointer;border:3px solid transparent}.thumbs img.on{border-color:var(--neon)}
+.pinfo h1{font-size:clamp(30px,4vw,44px);font-weight:600;line-height:1.1;margin:10px 0 6px}
+.pinfo .brand{color:var(--muted);font-weight:700}
+.pinfo .price{font-size:30px;font-weight:800;color:var(--terracotta);margin:14px 0}
+.pinfo .desc{font-size:17px;margin-bottom:20px}
+.opt{margin:16px 0}.opt b{display:block;margin-bottom:8px}
+.opt .choices{display:flex;flex-wrap:wrap;gap:10px}
+.opt button{background:#fff;border:2px solid var(--border);border-radius:999px;padding:8px 18px;font-weight:800;color:var(--ink)}
+.opt button.on{border-color:var(--ink);background:var(--sage-light)}
+.opt button:disabled{opacity:.4;text-decoration:line-through;cursor:not-allowed}
+.opt .swatch{width:16px;height:16px;border-radius:50%;display:inline-block;vertical-align:-3px;margin-right:8px;box-shadow:0 0 0 1px #ccc}
+.stock{font-weight:700;margin:8px 0 18px}.stock.ok{color:var(--green)}.stock.no{color:#C8553D}
+.btn-primary[disabled]{opacity:.55;cursor:not-allowed;box-shadow:none}
+.details{margin-top:26px;border-top:1px solid #ECE5D6}
+.details div{padding:12px 0;border-bottom:1px solid #ECE5D6}.details dt{font-weight:800}.details dd{color:#4A5A47}
+.back{display:inline-block;margin:20px clamp(16px,4vw,48px) 0;font-weight:800}
+@media (max-width:900px){.product-page{grid-template-columns:1fr;gap:20px}}
