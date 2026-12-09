@@ -39,14 +39,13 @@ async function init() {
   document.title = `Pacija – ${col.label.toLowerCase()}`;
 
   const seasonName = { zima: "Zima", jaro: "Jaro", leto: "Léto", podzim: "Podzim" }[col.season];
-  $("main-nav").innerHTML = `<a class="active" href="/">${seasonName}</a>` +
-    col.subcollections.map((s) => `<a href="#${esc(s.slug)}">${esc(s.name)}</a>`).join("") +
-    (col.clearance || []).map((c) => `<a href="#doprodej">Doprodej</a>`).slice(0, 1).join("");
+  $("main-nav").innerHTML = `<a href="#" data-all>${seasonName}</a>` +
+    col.subcollections.map((s) => `<a href="#tema-${esc(s.slug)}">${esc(s.name)}</a>`).join("");
 
   $("themes").innerHTML = col.subcollections.map((s) =>
-    `<a class="theme" href="#${esc(s.slug)}"><div class="circle" style="background:${esc(s.color)}">${ICONS[s.icon] || ""}</div><span>${esc(s.name)}</span></a>`).join("");
+    `<a class="theme" href="#tema-${esc(s.slug)}"><div class="circle" style="background:${esc(s.color)}">${ICONS[s.icon] || ""}</div><span>${esc(s.name)}</span></a>`).join("");
 
-  $("products").innerHTML = col.products.map((p) => `
+  const card = (p) => `
     <a class="card" href="/produkt/${esc(p.slug)}">
       <div class="pic" style="background:${esc(p.bg || "#EEF6EA")}">
         ${p.badge ? `<span class="badge ${esc(p.badge)}">${BADGES[p.badge]}</span>` : ""}
@@ -59,6 +58,25 @@ async function init() {
         <div class="row"><span class="price">${Number(p.price_czk).toLocaleString("cs-CZ")} Kč</span>
           <span class="dots">${p.colors.map((c) => `<i style="background:${esc(c)}"></i>`).join("")}</span></div>
       </div>
-    </a>`).join("") || "<p>V této kolekci zatím nejsou žádné produkty.</p>";
+    </a>`;
+
+  // Filtr podle tématu: adresa #tema-<slug>
+  function showTheme(scroll) {
+    const slug = location.hash.startsWith("#tema-") ? decodeURIComponent(location.hash.slice(6)) : null;
+    const theme = col.subcollections.find((s) => s.slug === slug);
+    const list = theme ? col.products.filter((p) => (p.subcollections || [p.subcollection]).includes(theme.slug)) : col.products;
+    $("products-title").innerHTML = theme
+      ? `${esc(theme.name)} <a class="show-all" href="#">← zobrazit vše</a>`
+      : "Nejoblíbenější teď";
+    $("products").innerHTML = list.map(card).join("") ||
+      (theme ? "<p>V tomto tématu zatím nejsou žádné produkty.</p>" : "<p>V této kolekci zatím nejsou žádné produkty.</p>");
+    document.querySelectorAll("#main-nav a").forEach((a) =>
+      a.classList.toggle("active", theme ? a.getAttribute("href") === `#tema-${theme.slug}` : a.hasAttribute("data-all")));
+    document.querySelectorAll("#themes .theme").forEach((a) =>
+      a.classList.toggle("on", !!theme && a.getAttribute("href") === `#tema-${theme.slug}`));
+    if (scroll && theme) document.getElementById("produkty").scrollIntoView({ behavior: "smooth" });
+  }
+  window.addEventListener("hashchange", () => showTheme(true));
+  showTheme(location.hash.startsWith("#tema-"));
 }
 init();

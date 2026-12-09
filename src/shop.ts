@@ -30,6 +30,7 @@ export async function activeCollection(env: Env, previewId?: number) {
   const seen = new Set<number>();
   const list = products.filter((p: any) => (seen.has(p.id) ? false : (seen.add(p.id), true))).map((p: any) => ({
     ...p,
+    subcollections: products.filter((x: any) => x.id === p.id).map((x: any) => x.subcollection),
     colors: colorRows.filter((c: any) => c.product_id === p.id).map((c: any) => c.color_hex),
   }));
   const clearance = (await env.DB.prepare("SELECT slug, label FROM collections WHERE status = 'doprodej' ORDER BY id DESC").all<any>()).results;

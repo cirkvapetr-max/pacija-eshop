@@ -104,3 +104,6 @@ span.fav{display:flex;align-items:center;justify-content:center}
 .details div{padding:12px 0;border-bottom:1px solid #ECE5D6}.details dt{font-weight:800}.details dd{color:#4A5A47}
 .back{display:inline-block;margin:20px clamp(16px,4vw,48px) 0;font-weight:800}
 @media (max-width:900px){.product-page{grid-template-columns:1fr;gap:20px}}
+.theme.on .circle{box-shadow:0 0 0 5px var(--neon),0 8px 0 rgba(31,58,36,.12)}
+.show-all{font-family:Nunito,sans-serif;font-size:16px;font-weight:800;color:var(--green);margin-left:12px}
+#produkty{scroll-margin-top:90px}
