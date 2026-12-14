@@ -16,7 +16,8 @@ const DESIGN_FONTS = {
 
 // Volby, které se dají vybrat (klíč: hodnota → popis pro administraci)
 const DESIGN_CHOICES = {
-  hero_mode: { foto: "Vlastní fotka", tlumena: "Jemná ilustrace (tlumená)", ilustrace: "Barevná ilustrace (původní)", barva: "Jen barva" },
+  hero_mode: { foto: "Obrázek z knihovny", tlumena: "Jemná ilustrace (tlumená)", ilustrace: "Barevná ilustrace (původní)", barva: "Jen barva" },
+  hero_rotate: { jedna: "Jen vybraný obrázek", navsteva: "Při každé návštěvě jiný (náhodně)", prezentace: "Postupně se prolínají (každých 7 s)" },
   hero_align: { vlevo: "Vlevo", stred: "Na střed" },
   hero_height: { nizka: "Nízká", stredni: "Střední", vysoka: "Vysoká" },
   font_heading: Object.fromEntries(Object.entries(DESIGN_FONTS).filter(([k]) => k !== "inter" && k !== "nunito").map(([k, f]) => [k, f.name])),
@@ -44,11 +45,18 @@ const DESIGN_COLORS = {
   topbar_ink: "Pruh nahoře – text",
 };
 
+// Hotové úvodní obrázky (public/hero/<klíč>.webp, náhled <klíč>.thumb.webp), 2000 × 833 px
+const DESIGN_BUILTIN = Object.fromEntries(["zima", "jaro", "leto", "podzim"].flatMap((s) =>
+  [["abstrakce", "abstrakce"], ["ilustrace", "ilustrace"], ["realisticky", "malba"]].map(([k, n]) => [`${s}_${k}`, { season: s, name: n }])));
+// Odkaz na obrázek z knihovny: číslo = nahraný (tabulka design_images), text = hotový obrázek
+const heroValid = (ref) => (Number.isInteger(ref) && ref > 0) || (typeof ref === "string" && ref in DESIGN_BUILTIN);
+const heroUrl = (ref, thumb) => typeof ref === "string" ? `/hero/${ref}${thumb ? ".thumb" : ""}.webp` : `/img/design/${ref}`;
+
 const DESIGN_TEXTS = { btn1_text: "Prohlédnout kolekci", btn2_text: "Vychytávky" };
 const DESIGN_FLAGS = { btn_shadow: false, themes_icons: true };
 
 const ELEGANT_BASE = {
-  hero_mode: "tlumena", hero_image: null, hero_overlay: 35, hero_align: "vlevo", hero_height: "stredni",
+  hero_mode: "tlumena", hero_image: null, hero_images: [], hero_rotate: "jedna", hero_overlay: 35, hero_align: "vlevo", hero_height: "stredni",
   font_heading: "playfair", font_body: "inter", btn_shape: "round", btn_style: "plne", btn_shadow: false,
   themes_style: "karty", themes_icons: true, themes_colors: "jednotne", card_radius: "jemne", ...DESIGN_TEXTS,
 };
@@ -99,7 +107,8 @@ function normalizeDesign(saved, season) {
   for (const [k, opts] of Object.entries(DESIGN_CHOICES)) if (s[k] in opts) d[k] = s[k];
   for (const k of Object.keys(DESIGN_FLAGS)) if (typeof s[k] === "boolean") d[k] = s[k];
   for (const k of Object.keys(DESIGN_TEXTS)) if (typeof s[k] === "string") d[k] = s[k].slice(0, 60);
-  if (Number.isInteger(s.hero_image) && s.hero_image > 0) d.hero_image = s.hero_image;
+  if (heroValid(s.hero_image)) d.hero_image = s.hero_image;
+  if (Array.isArray(s.hero_images)) d.hero_images = [...new Set(s.hero_images.filter(heroValid))].slice(0, 30);
   if (Number.isFinite(s.hero_overlay)) d.hero_overlay = Math.max(0, Math.min(80, Math.round(s.hero_overlay)));
   if (d.hero_mode === "foto" && !d.hero_image) d.hero_mode = "tlumena";
   return d;
@@ -114,7 +123,8 @@ function applyDesign(d) {
   root.setProperty("--btn-radius", { pill: "999px", round: "8px", square: "0" }[d.btn_shape]);
   root.setProperty("--card-radius", { hranate: "0", jemne: "10px", oble: "24px" }[d.card_radius]);
   root.setProperty("--hero-overlay", String(d.hero_overlay / 100));
-  root.setProperty("--hero-photo", d.hero_mode === "foto" && d.hero_image ? `url("/img/design/${d.hero_image}")` : "none");
+  root.setProperty("--hero-photo", d.hero_mode === "foto" && d.hero_image ? `url("${heroUrl(d.hero_image)}")` : "none");
+  rotateHero(d);
   const b = document.body.classList;
   for (const c of [...b]) if (c.startsWith("d-")) b.remove(c);
   b.add(`d-hero-${d.hero_mode}`, `d-align-${d.hero_align}`, `d-height-${d.hero_height}`, `d-btn-${d.btn_style}`,
@@ -127,4 +137,29 @@ function applyDesign(d) {
   if (!link) { link = document.createElement("link"); link.id = "design-fonts"; link.rel = "stylesheet"; document.head.appendChild(link); }
   const href = `https://fonts.googleapis.com/css2?${fams}&display=swap`;
   if (link.href !== href) link.href = href;
+}
+
+// Střídání úvodních obrázků: vybraný + zaškrtnuté v knihovně
+let heroTimer = null;
+function rotateHero(d) {
+  clearInterval(heroTimer); heroTimer = null;
+  const fade = document.getElementById("hero-fade");
+  if (fade) fade.style.opacity = "0";
+  const pool = [...new Set([d.hero_image, ...d.hero_images].filter(Boolean))];
+  if (d.hero_mode !== "foto" || d.hero_rotate === "jedna" || pool.length < 2) return;
+  const root = document.documentElement.style;
+  const set = (ref) => root.setProperty("--hero-photo", `url("${heroUrl(ref)}")`);
+  let i = Math.floor(Math.random() * pool.length);
+  set(pool[i]);
+  if (d.hero_rotate !== "prezentace" || !fade) return;
+  heroTimer = setInterval(() => {
+    i = (i + 1) % pool.length;
+    const url = heroUrl(pool[i]), img = new Image();
+    img.onload = () => {
+      fade.style.backgroundImage = `url("${url}")`;
+      fade.style.opacity = "1";
+      setTimeout(() => { set(pool[i]); fade.style.opacity = "0"; }, 1300);
+    };
+    img.src = url;
+  }, 7000);
 }

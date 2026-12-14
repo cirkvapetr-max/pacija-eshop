@@ -31,6 +31,8 @@ h1,h2,.logo{font-family:var(--font-head)}
 .hero-scene{position:absolute;inset:0 0 -2px 0;width:100%;height:calc(100% + 2px)}
 .hero::before{content:"";position:absolute;inset:0;background:var(--hero-photo) center/cover no-repeat;display:none}
 .hero::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--hero-overlay);display:none}
+.hero-fade{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity 1.2s ease;z-index:0;pointer-events:none}
+.d-hero-foto .hero::after{z-index:0}
 .hero-text{position:relative;z-index:1;padding:56px clamp(20px,6vw,72px) 72px;max-width:680px}
 .hero-label{display:inline-block;color:inherit;font-weight:600;font-size:12px;letter-spacing:3px;text-transform:uppercase;padding:6px 0;border-bottom:1px solid currentColor}
 .hero h1{font-weight:500;font-size:clamp(36px,5.2vw,60px);line-height:1.1;margin:18px 0 16px}

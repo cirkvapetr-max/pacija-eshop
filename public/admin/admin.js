@@ -286,14 +286,17 @@ function designView() {
     <div class="card"><h3>Hotové styly</h3><p class="hint">Jedním kliknutím nastaví barvy, písmo, tlačítka i témata. Fotka a texty zůstanou.</p>
       <div class="bar">${Object.entries(DESIGN_PRESETS).map(([k, p]) => `<button type="button" class="sec" data-preset="${k}">${esc(p.name)}</button>`).join("")}</div></div>
 
-    <div class="card"><h3>Úvodní fotka</h3><div class="grid g2">
+    <div class="card"><h3>Úvodní obrázek</h3><div class="grid g2">
       ${dSelect("hero_mode", "Pozadí úvodní části")}
       ${dSelect("hero_height", "Výška")}
-      <div class="wide hero-photo">${draft.hero_image ? `<img src="/img/design/${draft.hero_image}" alt="">` : '<span class="hint">Zatím bez fotky</span>'}
-        <label class="btn" style="flex-direction:row">${draft.hero_image ? "Vyměnit fotku" : "+ Nahrát fotku"}<input type="file" id="hero-upload" accept="image/*" hidden></label>
-        ${draft.hero_image ? '<button type="button" class="sec" id="hero-remove">Odebrat</button>' : ""}</div>
-      <label class="wide ov" ${draft.hero_mode === "foto" ? "" : "hidden"}>Ztmavení fotky (aby byl text čitelný): <b id="ov-val">${draft.hero_overlay} %</b><input type="range" name="hero_overlay" min="0" max="80" step="5" value="${draft.hero_overlay}"></label>
-    </div><p class="hint">Nejlépe vodorovná fotka na šířku, aspoň 1600 px. Před nahráním se sama zmenší.</p></div>
+      <label class="wide fo">Střídání obrázků<select name="hero_rotate">${opts(DESIGN_CHOICES.hero_rotate, draft.hero_rotate)}</select></label>
+      <label class="wide fo">Ztmavení obrázku (aby byl text čitelný): <b id="ov-val">${draft.hero_overlay} %</b><input type="range" name="hero_overlay" min="0" max="80" step="5" value="${draft.hero_overlay}"></label>
+    </div>
+    <h3>Knihovna obrázků</h3>
+    <p class="hint">Klikni na obrázek = dá se do úvodu. Zaškrtni „střídat“ u těch, které se mají střídat s vybraným.</p>
+    ${libraryView()}
+    <div class="bar" style="margin-top:10px"><label class="btn" style="flex-direction:row">+ Nahrát vlastní obrázky<input type="file" id="lib-upload" accept="image/*" multiple hidden></label></div>
+    <p class="hint">Nejlépe vodorovné obrázky na šířku, aspoň 1600 px. Před nahráním se samy zmenší. Knihovna je společná pro všechny sezóny.</p></div>
 
     <div class="card"><h3>Text v úvodní části</h3>
       ${dTexts ? `<p class="hint">Texty patří ke kolekci <b>${esc(c.label)}</b> (stejné jako v záložce Kolekce).</p><div class="grid g2">
@@ -328,6 +331,25 @@ function designView() {
   </div></div>`;
 }
 
+// Knihovna: hotové obrázky této sezóny, nahrané, pak hotové obrázky ostatních sezón
+const refKey = (ref) => (typeof ref === "string" ? "b:" : "n:") + ref;
+const keyRef = (k) => (k.startsWith("b:") ? k.slice(2) : Number(k.slice(2)));
+function libItem(ref, name, canDelete) {
+  const sel = draft.hero_image === ref, rot = draft.hero_images.includes(ref);
+  return `<figure class="lib-item ${sel ? "sel" : ""}" data-ref="${esc(refKey(ref))}"><img src="${esc(heroUrl(ref, true))}" alt="" loading="lazy">
+    <figcaption>${sel ? "<b>✓ v úvodu</b>" : esc(name)}</figcaption>
+    <label class="rot"><input type="checkbox" data-rot ${rot ? "checked" : ""}> střídat</label>
+    ${canDelete ? `<button type="button" class="danger" data-delhero="${ref}" title="Smazat z knihovny">×</button>` : ""}</figure>`;
+}
+function libraryView() {
+  const b = Object.entries(DESIGN_BUILTIN);
+  const own = b.filter(([, x]) => x.season === dSeason).map(([k, x]) => libItem(k, `${SEASONS[x.season]} – ${x.name}`));
+  const up = (D.designImages || []).map((im) => libItem(im.id, "Nahraný obrázek", true));
+  const other = b.filter(([, x]) => x.season !== dSeason).map(([k, x]) => libItem(k, `${SEASONS[x.season]} – ${x.name}`));
+  return `<div class="lib">${own.join("")}${up.join("")}</div>
+    <details${other.some((h) => h.includes('class="lib-item sel') || h.includes("checked")) ? " open" : ""}><summary>Obrázky ostatních sezón</summary><div class="lib">${other.join("")}</div></details>`;
+}
+
 function readDesignForm() {
   const f = $("#dform");
   for (const k of Object.keys(DESIGN_COLORS)) draft[k] = f[k].value;
@@ -335,6 +357,7 @@ function readDesignForm() {
   for (const k of Object.keys(DESIGN_FLAGS)) draft[k] = f[k].checked;
   for (const k of Object.keys(DESIGN_TEXTS)) draft[k] = f[k].value.trim();
   draft.hero_overlay = Number(f.hero_overlay.value);
+  draft.hero_images = [...f.querySelectorAll("[data-rot]:checked")].map((i) => keyRef(i.closest(".lib-item").dataset.ref));
   if (dTexts) f.querySelectorAll("[data-text]").forEach((i) => (dTexts[i.dataset.text] = i.value.trim()));
 }
 function sendPreview() {
@@ -354,9 +377,9 @@ function setDirty(v) { dDirty = v; const st = $("#dstate"); if (st) st.textConte
 function bindDesign() {
   const f = $("#dform");
   const rerender = () => { const y = scrollY; $("#view").innerHTML = designView(); bindDesign(); scrollTo(0, y); };
-  const changed = () => { readDesignForm(); $("#ov-val").textContent = draft.hero_overlay + " %"; f.querySelector(".ov").hidden = draft.hero_mode !== "foto"; setDirty(true); sendPreview(); };
+  const changed = () => { readDesignForm(); $("#ov-val").textContent = draft.hero_overlay + " %"; f.querySelectorAll(".fo").forEach((x) => (x.hidden = draft.hero_mode !== "foto")); setDirty(true); sendPreview(); };
   f.oninput = changed; f.onchange = changed;
-  fitPreview(); setDirty(dDirty);
+  fitPreview(); setDirty(dDirty); f.querySelectorAll(".fo").forEach((x) => (x.hidden = draft.hero_mode !== "foto"));
   document.querySelectorAll("[data-dseason]").forEach((b) => b.onclick = () => {
     if (dDirty && !confirm("Máš neuložené změny. Zahodit je a přepnout sezónu?")) return;
     startDesign(b.dataset.dseason); rerender();
@@ -367,24 +390,36 @@ function bindDesign() {
   });
   document.querySelectorAll("[data-preset]").forEach((b) => b.onclick = () => {
     readDesignForm();
-    const keep = { hero_image: draft.hero_image, hero_overlay: draft.hero_overlay, btn1_text: draft.btn1_text, btn2_text: draft.btn2_text, hero_align: draft.hero_align, hero_height: draft.hero_height };
+    const keep = { hero_image: draft.hero_image, hero_images: draft.hero_images, hero_rotate: draft.hero_rotate, hero_overlay: draft.hero_overlay, btn1_text: draft.btn1_text, btn2_text: draft.btn2_text, hero_align: draft.hero_align, hero_height: draft.hero_height };
     draft = { ...designPreset(b.dataset.preset, dSeason), ...keep };
     if (draft.hero_image && draft.hero_mode !== "barva") draft.hero_mode = "foto";
     dDirty = true; rerender(); sendPreview();
   });
-  $("#hero-upload").onchange = async (e) => {
-    const file = e.target.files[0]; if (!file) return;
-    readDesignForm();
-    try {
-      const blob = await resizeImage(file, 2000);
-      const r = await api("design-images", { method: "POST", raw: blob, type: "image/webp" });
-      draft.hero_image = r.id; draft.hero_mode = "foto"; dDirty = true; rerender(); sendPreview(); toast("Fotka nahrána – nezapomeň uložit");
-    } catch (err) { toast(err.message, true); }
-  };
-  $("#hero-remove") && ($("#hero-remove").onclick = () => {
-    readDesignForm(); draft.hero_image = null; if (draft.hero_mode === "foto") draft.hero_mode = "tlumena";
+  // knihovna: kliknutí na obrázek = použít v úvodu
+  f.querySelectorAll(".lib-item").forEach((fig) => fig.onclick = (e) => {
+    if (e.target.closest(".rot,[data-delhero]")) return;
+    readDesignForm(); draft.hero_image = keyRef(fig.dataset.ref); draft.hero_mode = "foto";
     dDirty = true; rerender(); sendPreview();
   });
+  f.querySelectorAll("[data-delhero]").forEach((b) => b.onclick = async () => {
+    const id = Number(b.dataset.delhero);
+    if (draft.hero_image === id || draft.hero_images.includes(id)) return toast("Obrázek je teď vybraný – nejdřív vyber jiný a odškrtni ho", true);
+    if (!confirm("Smazat obrázek z knihovny?")) return;
+    readDesignForm();
+    try { await api(`design-images/${id}`, { method: "DELETE" }); await load(); rerender(); toast("Obrázek smazán"); } catch (err) { toast(err.message, true); }
+  });
+  $("#lib-upload").onchange = async (e) => {
+    readDesignForm();
+    let last = null;
+    for (const file of e.target.files) {
+      try { const blob = await resizeImage(file, 2000); last = (await api("design-images", { method: "POST", raw: blob, type: "image/webp" })).id; }
+      catch (err) { toast(`${file.name}: ${err.message}`, true); }
+    }
+    if (!last) return;
+    await load();
+    if (!draft.hero_image) { draft.hero_image = last; draft.hero_mode = "foto"; dDirty = true; }
+    rerender(); sendPreview(); toast("Obrázky nahrány do knihovny");
+  };
   $("#dreset").onclick = () => {
     if (!confirm(`Vrátit výchozí (elegantní) vzhled pro sezónu ${SEASONS[dSeason]}? Fotka i texty tlačítek se vrátí na původní.`)) return;
     draft = DESIGN_DEFAULTS(dSeason); dDirty = true; rerender(); sendPreview();

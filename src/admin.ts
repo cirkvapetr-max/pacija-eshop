@@ -26,7 +26,7 @@ export async function handleAdmin(request: Request, env: Env, url: URL, email: s
     if (parts[0] === "me") return json({ email });
 
     if (parts[0] === "overview" && method === "GET") {
-      const [collections, subcollections, brands, products, placements, variants, images, designs] = await Promise.all([
+      const [collections, subcollections, brands, products, placements, variants, images, designs, designImages] = await Promise.all([
         db.prepare("SELECT * FROM collections ORDER BY year DESC, id DESC").all(),
         db.prepare("SELECT * FROM subcollections ORDER BY collection_id, sort, id").all(),
         db.prepare("SELECT * FROM brands ORDER BY name").all(),
@@ -35,10 +35,12 @@ export async function handleAdmin(request: Request, env: Env, url: URL, email: s
         db.prepare("SELECT * FROM variants ORDER BY product_id, id").all(),
         db.prepare("SELECT id, product_id, sort FROM images ORDER BY product_id, sort, id").all(),
         db.prepare("SELECT season, data FROM designs").all<any>(),
+        db.prepare("SELECT id, created_at FROM design_images ORDER BY id DESC").all(),
       ]);
       return json({
         collections: collections.results, subcollections: subcollections.results, brands: brands.results,
         products: products.results, placements: placements.results, variants: variants.results, images: images.results,
+        designImages: designImages.results,
         designs: Object.fromEntries(designs.results.map((d: any) => { try { return [d.season, JSON.parse(d.data)]; } catch { return [d.season, {}]; } })),
       });
     }
@@ -51,11 +53,17 @@ export async function handleAdmin(request: Request, env: Env, url: URL, email: s
       if (!body || typeof body !== "object" || Array.isArray(body)) return err("Chybí data");
       await db.prepare("INSERT INTO designs (season, data, updated_at) VALUES (?, ?, datetime('now')) ON CONFLICT(season) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at")
         .bind(parts[1], JSON.stringify(body)).run();
-      // úklid: nahrané úvodní fotky, které žádná sezóna nepoužívá (starší než den)
-      const used = (await db.prepare("SELECT data FROM designs").all<any>()).results
-        .map((d: any) => { try { return Number(JSON.parse(d.data).hero_image) || 0; } catch { return 0; } }).filter(Boolean);
-      await db.prepare(`DELETE FROM design_images WHERE created_at < datetime('now', '-1 day')${used.length ? ` AND id NOT IN (${used.map(() => "?").join(",")})` : ""}`)
-        .bind(...used).run();
+      return json({ ok: true });
+    }
+    // Knihovna úvodních obrázků: smazat jde jen obrázek, který žádná sezóna nepoužívá
+    if (parts[0] === "design-images" && parts[1] && method === "DELETE") {
+      const id = Number(parts[1]);
+      const rows = (await db.prepare("SELECT season, data FROM designs").all<any>()).results;
+      const usedIn = rows.filter((d: any) => {
+        try { const x = JSON.parse(d.data); return x.hero_image === id || (Array.isArray(x.hero_images) && x.hero_images.includes(id)); } catch { return false; }
+      }).map((d: any) => d.season);
+      if (usedIn.length) return err(`Obrázek je použitý v designu: ${usedIn.join(", ")}. Nejdřív ho tam odeber a ulož.`);
+      await db.prepare("DELETE FROM design_images WHERE id = ?").bind(id).run();
       return json({ ok: true });
     }
     if (parts[0] === "design-images" && method === "POST") {
