@@ -48,7 +48,7 @@ textarea{min-height:70px;resize:vertical}
 .dseasons button.on{background:#1F3A24;color:#fff;border-color:#1F3A24}
 .dseasons small{font-weight:500;opacity:.8}
 .design{display:grid;grid-template-columns:minmax(340px,440px) minmax(0,1fr);gap:20px;align-items:start}
-.design .card h3{margin-top:0}
+.design .card h3{margin-top:0}.design .card .grid+h3{margin-top:18px}
 .grid.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .design .grid>*{min-width:0}.design input:not([type=color]):not([type=checkbox]):not([type=range]),.design select,.design textarea{width:100%;min-width:0}
 [hidden]{display:none!important}
@@ -56,8 +56,6 @@ label.check{flex-direction:row;align-items:center;gap:8px;font-weight:600}
 .colors{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
 label.color{flex-direction:row;align-items:center;gap:8px;font-weight:500}
 label.color input{width:40px;height:32px;padding:2px;flex:none}
-.hero-photo{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.hero-photo img{width:140px;height:80px;object-fit:cover;border-radius:8px}
 input[type=range]{padding:0;border:0}
 .dsave{position:sticky;bottom:0;background:#F6F4EE;padding:12px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .dpreview{position:sticky;top:76px}
@@ -67,3 +65,11 @@ input[type=range]{padding:0;border:0}
 .frame iframe{border:0;display:block;transform-origin:0 0}
 .frame.mob{width:390px;margin:0 auto}
 @media (max-width:1000px){.design{grid-template-columns:1fr}.dpreview{position:static}.frame{height:70vh}}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.lib-item{position:relative;cursor:pointer;border-radius:10px;padding:4px;border:2px solid transparent;background:#FBFAF5}
+.lib-item:hover{border-color:#CFE5C6}.lib-item.sel{border-color:#2E7D3A;background:#EEF6EA}
+.lib-item img{width:100%;aspect-ratio:12/5;object-fit:cover;border-radius:7px;display:block}
+.lib-item figcaption{font-size:12px;margin:4px 2px 0;line-height:1.25}
+.lib-item .rot{flex-direction:row;align-items:center;gap:4px;font-size:12px;font-weight:600;margin:2px}
+.lib-item [data-delhero]{position:absolute;top:6px;right:6px;padding:0 7px;font-size:13px;line-height:20px}
+details{margin-top:10px}summary{cursor:pointer;font-weight:700;font-size:13px;margin-bottom:8px}
