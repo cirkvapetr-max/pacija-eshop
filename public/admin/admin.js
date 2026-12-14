@@ -101,9 +101,9 @@ const vrow = (v) => `<tr><td><input name="size" value="${esc(v.size)}"></td><td>
   <td><input name="color_hex" type="color" value="${esc(v.color_hex || "#4E8F5A")}"></td><td><input name="sku" value="${esc(v.sku)}"></td>
   <td><input name="stock" type="number" min="0" value="${esc(v.stock ?? 0)}"></td><td><button class="sec" data-delrow>×</button></td></tr>`;
 
-async function resizeImage(file) {
+async function resizeImage(file, max = 1200) {
   const bmp = await createImageBitmap(file);
-  const scale = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+  const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const c = document.createElement("canvas");
   c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
   c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
@@ -255,6 +255,156 @@ function bindBrands() {
   };
 }
 
+/* ---------- DESIGN ---------- */
+// Vzhled e-shopu pro každou sezónu zvlášť. Hodnoty a výchozí vzhled viz /design.js.
+let dSeason = null, draft = null, dTexts = null, dDirty = false;
+const seasonCollection = (k) => {
+  const active = D.collections.find((c) => c.status === "aktivni");
+  if (active && active.season === k) return active;
+  return D.collections.filter((x) => x.season === k && x.status !== "archiv").sort((a, b) => b.year - a.year || b.id - a.id)[0] || null;
+};
+function startDesign(season) {
+  dSeason = season;
+  draft = normalizeDesign(D.designs?.[season], season);
+  const c = seasonCollection(season);
+  dTexts = c ? { label: c.label || "", headline: c.headline || "", subline: c.subline || "", topBar: c.top_bar || "" } : null;
+  dDirty = false;
+}
+const dSelect = (k, label) => `<label>${label}<select name="${k}">${opts(DESIGN_CHOICES[k], draft[k])}</select></label>`;
+const dCheck = (k, label) => `<label class="check"><input type="checkbox" name="${k}" ${draft[k] ? "checked" : ""}> ${label}</label>`;
+const dColor = (k) => `<label class="color"><input type="color" name="${k}" value="${esc(draft[k])}"><span>${esc(DESIGN_COLORS[k])}</span></label>`;
+
+function designView() {
+  const active = D.collections.find((c) => c.status === "aktivni");
+  if (!dSeason) startDesign(active?.season || "zima");
+  const c = seasonCollection(dSeason);
+  const name = SEASONS[dSeason];
+  return `<div class="bar"><h2>Design</h2><p class="hint" style="margin:0">Vzhled e-shopu pro každou sezónu zvlášť. Změny vidíš hned v náhledu vpravo, do e-shopu se dostanou až po uložení.</p></div>
+  <div class="dseasons">${Object.entries(SEASONS).map(([k, n]) => `<button class="sec ${k === dSeason ? "on" : ""}" data-dseason="${k}">${n}${active?.season === k ? " <small>· teď v e-shopu</small>" : ""}</button>`).join("")}</div>
+  <div class="design">
+  <form id="dform" autocomplete="off">
+    <div class="card"><h3>Hotové styly</h3><p class="hint">Jedním kliknutím nastaví barvy, písmo, tlačítka i témata. Fotka a texty zůstanou.</p>
+      <div class="bar">${Object.entries(DESIGN_PRESETS).map(([k, p]) => `<button type="button" class="sec" data-preset="${k}">${esc(p.name)}</button>`).join("")}</div></div>
+
+    <div class="card"><h3>Úvodní fotka</h3><div class="grid g2">
+      ${dSelect("hero_mode", "Pozadí úvodní části")}
+      ${dSelect("hero_height", "Výška")}
+      <div class="wide hero-photo">${draft.hero_image ? `<img src="/img/design/${draft.hero_image}" alt="">` : '<span class="hint">Zatím bez fotky</span>'}
+        <label class="btn" style="flex-direction:row">${draft.hero_image ? "Vyměnit fotku" : "+ Nahrát fotku"}<input type="file" id="hero-upload" accept="image/*" hidden></label>
+        ${draft.hero_image ? '<button type="button" class="sec" id="hero-remove">Odebrat</button>' : ""}</div>
+      <label class="wide ov" ${draft.hero_mode === "foto" ? "" : "hidden"}>Ztmavení fotky (aby byl text čitelný): <b id="ov-val">${draft.hero_overlay} %</b><input type="range" name="hero_overlay" min="0" max="80" step="5" value="${draft.hero_overlay}"></label>
+    </div><p class="hint">Nejlépe vodorovná fotka na šířku, aspoň 1600 px. Před nahráním se sama zmenší.</p></div>
+
+    <div class="card"><h3>Text v úvodní části</h3>
+      ${dTexts ? `<p class="hint">Texty patří ke kolekci <b>${esc(c.label)}</b> (stejné jako v záložce Kolekce).</p><div class="grid g2">
+      <label class="wide">Štítek nad nadpisem<input data-text="label" value="${esc(dTexts.label)}"></label>
+      <label class="wide">Hlavní nadpis<input data-text="headline" value="${esc(dTexts.headline)}"></label>
+      <label class="wide">Podnadpis<textarea data-text="subline">${esc(dTexts.subline)}</textarea></label>
+      <label class="wide">Pruh úplně nahoře (prázdné = skrýt)<input data-text="topBar" value="${esc(dTexts.topBar)}"></label>` :
+      `<p class="hint">Sezóna ${esc(name)} zatím nemá kolekci, texty doplníš po jejím založení v záložce Kolekce.</p><div class="grid g2">`}
+      ${dSelect("hero_align", "Zarovnání textu")}<span></span>
+      <label>Hlavní tlačítko (prázdné = skrýt)<input name="btn1_text" maxlength="60" value="${esc(draft.btn1_text)}"></label>
+      <label>Druhé tlačítko (prázdné = skrýt)<input name="btn2_text" maxlength="60" value="${esc(draft.btn2_text)}"></label>
+    </div></div>
+
+    <div class="card"><h3>Barevné schéma – ${esc(name)}</h3><div class="colors">${Object.keys(DESIGN_COLORS).map(dColor).join("")}</div></div>
+
+    <div class="card"><h3>Písmo</h3><div class="grid g2">${dSelect("font_heading", "Nadpisy")}${dSelect("font_body", "Text")}</div></div>
+
+    <div class="card"><h3>Tlačítka</h3><div class="grid g2">${dSelect("btn_shape", "Tvar")}${dSelect("btn_style", "Výplň")}
+      ${dCheck("btn_shadow", "Výrazný stín pod tlačítkem (hravé)")}</div></div>
+
+    <div class="card"><h3>Témata a produkty</h3><div class="grid g2">${dSelect("themes_style", "Vzhled témat")}${dSelect("themes_colors", "Barvy témat")}
+      ${dCheck("themes_icons", "Ukazovat ikony témat")}<span></span>${dSelect("card_radius", "Rohy karet produktů")}</div></div>
+
+    <div class="dsave"><button id="dsave">Uložit design – ${esc(name)}</button>
+      <button type="button" class="sec" id="dreset">Vrátit výchozí vzhled</button><span id="dstate" class="hint"></span></div>
+  </form>
+  <div class="dpreview">
+    <div class="bar"><b>Náhled</b><button type="button" class="sec on" data-dev="pc">Počítač</button><button type="button" class="sec" data-dev="mob">Mobil</button>
+      ${c ? `<span class="hint">${esc(c.label)}${c.status !== "aktivni" ? " (zatím není v e-shopu)" : ""}</span>` : ""}</div>
+    ${c ? `<div class="frame pc" id="dframe-wrap"><iframe id="dframe" src="/?preview=${c.id}" title="Náhled e-shopu"></iframe></div>`
+      : `<p class="hint">Pro tuto sezónu zatím není kolekce, náhled nejde zobrazit. Založ ji v záložce Kolekce.</p>`}
+  </div></div>`;
+}
+
+function readDesignForm() {
+  const f = $("#dform");
+  for (const k of Object.keys(DESIGN_COLORS)) draft[k] = f[k].value;
+  for (const k of Object.keys(DESIGN_CHOICES)) draft[k] = f[k].value;
+  for (const k of Object.keys(DESIGN_FLAGS)) draft[k] = f[k].checked;
+  for (const k of Object.keys(DESIGN_TEXTS)) draft[k] = f[k].value.trim();
+  draft.hero_overlay = Number(f.hero_overlay.value);
+  if (dTexts) f.querySelectorAll("[data-text]").forEach((i) => (dTexts[i.dataset.text] = i.value.trim()));
+}
+function sendPreview() {
+  const fr = $("#dframe");
+  if (fr?.contentWindow) fr.contentWindow.postMessage({ type: "pacija-design", design: draft, texts: dTexts }, location.origin);
+}
+function fitPreview() {
+  const wrap = $("#dframe-wrap"); if (!wrap) return;
+  const fr = $("#dframe");
+  if (wrap.classList.contains("pc")) {
+    const s = wrap.clientWidth / 1280;
+    fr.style.width = "1280px"; fr.style.height = Math.round(wrap.clientHeight / s) + "px"; fr.style.transform = `scale(${s})`;
+  } else { fr.style.width = "390px"; fr.style.height = "100%"; fr.style.transform = "none"; }
+}
+function setDirty(v) { dDirty = v; const st = $("#dstate"); if (st) st.textContent = v ? "Neuložené změny" : ""; }
+
+function bindDesign() {
+  const f = $("#dform");
+  const rerender = () => { const y = scrollY; $("#view").innerHTML = designView(); bindDesign(); scrollTo(0, y); };
+  const changed = () => { readDesignForm(); $("#ov-val").textContent = draft.hero_overlay + " %"; f.querySelector(".ov").hidden = draft.hero_mode !== "foto"; setDirty(true); sendPreview(); };
+  f.oninput = changed; f.onchange = changed;
+  fitPreview(); setDirty(dDirty);
+  document.querySelectorAll("[data-dseason]").forEach((b) => b.onclick = () => {
+    if (dDirty && !confirm("Máš neuložené změny. Zahodit je a přepnout sezónu?")) return;
+    startDesign(b.dataset.dseason); rerender();
+  });
+  document.querySelectorAll("[data-dev]").forEach((b) => b.onclick = () => {
+    document.querySelectorAll("[data-dev]").forEach((x) => x.classList.toggle("on", x === b));
+    const w = $("#dframe-wrap"); if (!w) return; w.className = "frame " + b.dataset.dev; fitPreview();
+  });
+  document.querySelectorAll("[data-preset]").forEach((b) => b.onclick = () => {
+    readDesignForm();
+    const keep = { hero_image: draft.hero_image, hero_overlay: draft.hero_overlay, btn1_text: draft.btn1_text, btn2_text: draft.btn2_text, hero_align: draft.hero_align, hero_height: draft.hero_height };
+    draft = { ...designPreset(b.dataset.preset, dSeason), ...keep };
+    if (draft.hero_image && draft.hero_mode !== "barva") draft.hero_mode = "foto";
+    dDirty = true; rerender(); sendPreview();
+  });
+  $("#hero-upload").onchange = async (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    readDesignForm();
+    try {
+      const blob = await resizeImage(file, 2000);
+      const r = await api("design-images", { method: "POST", raw: blob, type: "image/webp" });
+      draft.hero_image = r.id; draft.hero_mode = "foto"; dDirty = true; rerender(); sendPreview(); toast("Fotka nahrána – nezapomeň uložit");
+    } catch (err) { toast(err.message, true); }
+  };
+  $("#hero-remove") && ($("#hero-remove").onclick = () => {
+    readDesignForm(); draft.hero_image = null; if (draft.hero_mode === "foto") draft.hero_mode = "tlumena";
+    dDirty = true; rerender(); sendPreview();
+  });
+  $("#dreset").onclick = () => {
+    if (!confirm(`Vrátit výchozí (elegantní) vzhled pro sezónu ${SEASONS[dSeason]}? Fotka i texty tlačítek se vrátí na původní.`)) return;
+    draft = DESIGN_DEFAULTS(dSeason); dDirty = true; rerender(); sendPreview();
+  };
+  f.onsubmit = async (e) => {
+    e.preventDefault(); readDesignForm();
+    try {
+      await api(`design/${dSeason}`, { method: "PUT", body: draft });
+      const c = seasonCollection(dSeason);
+      if (c && dTexts && (c.label !== dTexts.label || c.headline !== dTexts.headline || (c.subline || "") !== dTexts.subline || (c.top_bar || "") !== dTexts.topBar)) {
+        if (!dTexts.label || !dTexts.headline) return toast("Štítek a hlavní nadpis nesmí být prázdné", true);
+        await api(`collections/${c.id}`, { method: "PUT", body: { label: dTexts.label, headline: dTexts.headline, subline: dTexts.subline, top_bar: dTexts.topBar } });
+      }
+      await load(); setDirty(false); toast(`Design – ${SEASONS[dSeason]} uložen`);
+    } catch (err) { toast(err.message, true); }
+  };
+}
+window.addEventListener("message", (e) => { if (e.origin === location.origin && e.data?.type === "pacija-design-ready" && tab === "design") sendPreview(); });
+window.addEventListener("resize", () => tab === "design" && fitPreview());
+
 /* ---------- start ---------- */
 function render() {
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
@@ -263,15 +413,21 @@ function render() {
     $("#new-product").onclick = () => openProduct(null);
     document.querySelectorAll("tr[data-id]").forEach((tr) => tr.onclick = () => openProduct(Number(tr.dataset.id)));
   } else if (tab === "collections") { $("#view").innerHTML = collectionsView(); bindCollections(); }
+  else if (tab === "design") { $("#view").innerHTML = designView(); bindDesign(); }
   else { $("#view").innerHTML = brandsView(); bindBrands(); }
 }
-$("#tabs").onclick = (e) => { if (e.target.dataset.tab) { tab = e.target.dataset.tab; render(); } };
+$("#tabs").onclick = (e) => {
+  if (!e.target.dataset.tab) return;
+  if (tab === "design" && dDirty && !confirm("Máš neuložené změny designu. Zahodit je?")) return;
+  if (tab === "design") dSeason = null;
+  tab = e.target.dataset.tab; render();
+};
 (async () => {
   try {
     const me = await api("me"); $("#me").textContent = me.email;
     await load();
     const h = location.hash.slice(1);
     if (h.startsWith("produkt-")) openProduct(Number(h.slice(8)));
-    else { if (["collections", "brands"].includes(h)) tab = h; render(); }
+    else { if (["collections", "brands", "design"].includes(h)) tab = h; render(); }
   } catch (err) { $("#view").innerHTML = `<p>Administraci se nepodařilo načíst: ${esc(err.message)}</p>`; }
 })();

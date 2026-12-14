@@ -6,6 +6,10 @@ const ORIGINS = {
   "tvurkyne": "Ruční výroba tvůrkyně",
 };
 
+// Vzhled podle záložky Design (sezóna aktivní kolekce)
+fetch("/api/design/active").then((r) => (r.ok ? r.json() : null))
+  .then((x) => x && applyDesign(normalizeDesign(x.design, x.season))).catch(() => {});
+
 async function initProduct() {
   const slug = location.pathname.split("/").filter(Boolean)[1];
   let p;

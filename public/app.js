@@ -12,11 +12,30 @@ async function init() {
   }
   const season = SCENES[col.season] ? col.season : "zima";
   $("hero-scene").innerHTML = SCENES[season]();
-  document.querySelector(".hero").style.background = `linear-gradient(${SKY[season][0]} 75%, var(--cream) 75%)`;
-  $("topbar").textContent = col.topBar || "";
-  $("hero-label").textContent = col.label;
-  $("hero-title").textContent = col.headline;
-  $("hero-subline").textContent = col.subline;
+  // Vzhled podle záložky Design (výchozí = elegantní vzhled sezóny)
+  const showDesign = (design, t) => {
+    const d = normalizeDesign(design, season);
+    applyDesign(d);
+    $("topbar").textContent = t.topBar || "";
+    $("topbar").hidden = !t.topBar;
+    $("hero-label").textContent = t.label || "";
+    $("hero-label").hidden = !t.label;
+    $("hero-title").textContent = t.headline || "";
+    $("hero-subline").textContent = t.subline || "";
+    $("hero-btn1").textContent = d.btn1_text;
+    $("hero-btn1").hidden = !d.btn1_text;
+    $("hero-btn2").textContent = d.btn2_text;
+    $("hero-btn2").hidden = !d.btn2_text;
+  };
+  showDesign(col.design, col);
+  // Živý náhled ze záložky Design v administraci (stránka je tam vložená v rámečku)
+  if (window.parent !== window) {
+    window.addEventListener("message", (e) => {
+      if (e.origin !== location.origin || e.data?.type !== "pacija-design") return;
+      showDesign(e.data.design, e.data.texts || col);
+    });
+    window.parent.postMessage({ type: "pacija-design-ready" }, location.origin);
+  }
   document.title = `Pacija – ${col.label.toLowerCase()}`;
 
   const seasonName = { zima: "Zima", jaro: "Jaro", leto: "Léto", podzim: "Podzim" }[col.season];
@@ -24,7 +43,7 @@ async function init() {
     col.subcollections.map((s) => `<a href="#tema-${esc(s.slug)}">${esc(s.name)}</a>`).join("");
 
   $("themes").innerHTML = col.subcollections.map((s) =>
-    `<a class="theme" href="#tema-${esc(s.slug)}"><div class="circle" style="background:${esc(s.color)};color:${esc(s.color)}">${ICONS[s.icon] || ""}</div><span>${esc(s.name)}</span></a>`).join("");
+    `<a class="theme" href="#tema-${esc(s.slug)}" style="--theme-color:${esc(s.color)}"><div class="circle" style="background:${esc(s.color)};color:${esc(s.color)}">${ICONS[s.icon] || ""}</div><span>${esc(s.name)}</span></a>`).join("");
 
   const card = (p) => `
     <a class="card" href="/produkt/${esc(p.slug)}">

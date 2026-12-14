@@ -42,3 +42,28 @@ textarea{min-height:70px;resize:vertical}
 .season.on{border-color:#39FF14;cursor:default}
 .season:disabled:not(.on){opacity:.4;cursor:default}
 @media (max-width:700px){.season-switch .seasons{grid-template-columns:repeat(2,1fr)}}
+
+/* Design */
+.dseasons{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.dseasons button.on{background:#1F3A24;color:#fff;border-color:#1F3A24}
+.dseasons small{font-weight:500;opacity:.8}
+.design{display:grid;grid-template-columns:minmax(340px,440px) minmax(0,1fr);gap:20px;align-items:start}
+.design .card h3{margin-top:0}
+.grid.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.design .grid>*{min-width:0}.design input:not([type=color]):not([type=checkbox]):not([type=range]),.design select,.design textarea{width:100%;min-width:0}
+[hidden]{display:none!important}
+label.check{flex-direction:row;align-items:center;gap:8px;font-weight:600}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+label.color{flex-direction:row;align-items:center;gap:8px;font-weight:500}
+label.color input{width:40px;height:32px;padding:2px;flex:none}
+.hero-photo{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hero-photo img{width:140px;height:80px;object-fit:cover;border-radius:8px}
+input[type=range]{padding:0;border:0}
+.dsave{position:sticky;bottom:0;background:#F6F4EE;padding:12px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dpreview{position:sticky;top:76px}
+.dpreview .bar{margin-bottom:8px}
+.dpreview button.on{background:#1F3A24;color:#fff}
+.frame{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.12);height:calc(100vh - 150px);min-height:420px}
+.frame iframe{border:0;display:block;transform-origin:0 0}
+.frame.mob{width:390px;margin:0 auto}
+@media (max-width:1000px){.design{grid-template-columns:1fr}.dpreview{position:static}.frame{height:70vh}}
