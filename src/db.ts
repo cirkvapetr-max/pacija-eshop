@@ -85,6 +85,18 @@ const MIGRATIONS: string[] = [
   ALTER TABLE products ADD COLUMN age_to INTEGER`,
   // 3 – jen data: připravené kolekce jaro, léto, podzim (viz sampleSeasons)
   `SELECT 1`,
+  // 4 – záložka Design: vzhled podle sezóny (JSON jen se změněnými hodnotami, výchozí v public/design.js) a úvodní fotky
+  `CREATE TABLE IF NOT EXISTS designs (
+    season TEXT PRIMARY KEY CHECK (season IN ('zima','jaro','leto','podzim')),
+    data TEXT NOT NULL DEFAULT '{}',
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE TABLE IF NOT EXISTS design_images (
+    id INTEGER PRIMARY KEY,
+    mime TEXT NOT NULL,
+    data BLOB NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
 ];
 
 // Úpravy dat, které patří k dané verzi schématu (index = verze - 1)

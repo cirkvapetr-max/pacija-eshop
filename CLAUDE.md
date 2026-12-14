@@ -9,6 +9,7 @@ Zadání: `Documents/AI/E-shop/prompt.md`. Pravidla: `Documents/AI/E-shop/instru
 - Administrace `/admin/` + API `/api/admin/*`: ověření JWT z Cloudflare Access (`src/access.ts`, tým `ACCESS_TEAM`, volitelně `ACCESS_AUD`). Lokálně `.dev.vars` s `DEV_ADMIN=1`.
 - Stránka produktu `/produkt/<slug>` (`public/produkt.html`, `produkt.js`). Náhled kolekce `/?preview=<id>` (jen pro přihlášené).
 - Sezóny: obrázek nahoře podle `season` aktivní kolekce (`public/scenes.js`); přepnutí = tlačítka sezón v administraci (Kolekce). Datové kroky migrací v `DATA_STEPS` (`src/db.ts`).
+- Design: záložka Design v administraci = vzhled per sezóna (tabulka `designs`, JSON). Výchozí hodnoty, volby a hotové styly v `public/design.js` (sdílí e-shop i administrace), CSS proměnné a třídy `d-*` v `styles.css`. Úvodní fotky `design_images`, `/img/design/<id>`.
 - Navigace: témata (podkolekce) = hlavní menu, pod nimi druh zboží (`category`), věk (`age_from`/`age_to`) jen u oblečení. Adresy `#tema-<slug>/<druh>/<věk>`, `#vse/<druh>` (`public/app.js`).
 - Frontend bez frameworku: `public/index.html`, `styles.css`, `app.js`. Vzhled podle schváleného návrhu D2 (`E-shop/navrhy-vzhledu/D2-navrh-zeleny.png`).
 

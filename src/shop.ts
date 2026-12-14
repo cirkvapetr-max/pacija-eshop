@@ -33,11 +33,18 @@ export async function activeCollection(env: Env, previewId?: number) {
     subcollections: products.filter((x: any) => x.id === p.id).map((x: any) => x.subcollection),
     colors: colorRows.filter((c: any) => c.product_id === p.id).map((c: any) => c.color_hex),
   }));
+  const design = await seasonDesign(env, col.season);
   const clearance = (await env.DB.prepare("SELECT slug, label FROM collections WHERE status = 'doprodej' ORDER BY id DESC").all<any>()).results;
   return {
     slug: col.slug, season: col.season, year: col.year, label: col.label, headline: col.headline,
-    subline: col.subline, topBar: col.top_bar, subcollections: subs, products: list, clearance,
+    subline: col.subline, topBar: col.top_bar, design, subcollections: subs, products: list, clearance,
   };
+}
+
+// Uložený vzhled sezóny (záložka Design); prázdný objekt = výchozí vzhled z public/design.js
+async function seasonDesign(env: Env, season: string) {
+  const row = await env.DB.prepare("SELECT data FROM designs WHERE season = ?").bind(season).first<any>();
+  try { return row ? JSON.parse(row.data) : {}; } catch { return {}; }
 }
 
 export async function handleShop(request: Request, env: Env, url: URL, isAdmin: boolean): Promise<Response | null> {
@@ -57,6 +64,19 @@ export async function handleShop(request: Request, env: Env, url: URL, isAdmin: 
     const images = (await env.DB.prepare("SELECT id FROM images WHERE product_id = ? ORDER BY sort, id").bind(prod.id).all<any>()).results.map((r: any) => r.id);
     const badge = await env.DB.prepare("SELECT badge FROM product_placements WHERE product_id = ? AND badge IS NOT NULL LIMIT 1").bind(prod.id).first<any>();
     return json({ ...prod, badge: badge?.badge ?? null, variants, images }, 200, "public, max-age=30");
+  }
+
+  if (p === "/api/design/active") {
+    const col = await env.DB.prepare(ACTIVE_SQL).first<any>();
+    const season = col?.season ?? "zima";
+    return json({ season, design: await seasonDesign(env, season) }, 200, "public, max-age=30");
+  }
+
+  const dm = p.match(/^\/img\/design\/(\d+)$/);
+  if (dm) {
+    const row = await env.DB.prepare("SELECT mime, data FROM design_images WHERE id = ?").bind(Number(dm[1])).first<any>();
+    if (!row) return new Response("Nenalezeno", { status: 404 });
+    return new Response(toBytes(row.data), { headers: { "content-type": row.mime, "cache-control": "public, max-age=86400" } });
   }
 
   const im = p.match(/^\/img\/(\d+)$/);

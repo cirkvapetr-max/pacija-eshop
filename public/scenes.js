@@ -1,6 +1,5 @@
 // Obrázek v horní části úvodní stránky podle sezóny aktivní kolekce (SVG, bez fotek).
-// Barva oblohy: SKY[season][0] se použije i jako pozadí sekce, aby na sebe navazovaly.
-const SKY = { zima: ["#173D24", "#3E7A4C"], jaro: ["#1F5A3A", "#6DAE6E"], leto: ["#11545E", "#3E9C9A"], podzim: ["#3D2A17", "#9A5A26"] };
+// Barvy, písma a styl úvodní části řídí záložka Design (public/design.js).
 let rnd = 7;
 const r = () => ((rnd = (rnd * 9301 + 49297) % 233280) / 233280);
 const skip = (x, y) => x < 660 && y > 60 && y < 440;

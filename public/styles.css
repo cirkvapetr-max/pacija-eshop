@@ -1,66 +1,87 @@
 :root{
-  --neon:#39FF14; --neon-shadow:#1E9E0A;
-  --ink:#1F3A24; --forest-1:#173D24; --forest-2:#3E7A4C; --green:#2E7D3A;
-  --cream:#FBF7F0; --sage-light:#EEF6EA; --sage:#9CCB8A; --border:#CFE5C6;
-  --terracotta:#E58B6B; --butter:#F2CF6B; --powder:#F7E6DB;
-  --red:#C62828; --muted:#8A9686;
-  --radius:24px;
+  /* Barvy a tvary nastavuje záložka Design v administraci (public/design.js). Tady jsou jen výchozí hodnoty. */
+  --bg:#F6F4EF; --surface:#FFFFFF; --ink:#1F2A26; --accent:#24392F; --accent-ink:#F6F4EF; --price:#24392F;
+  --hero-bg:#1E2D28; --hero-ink:#F3EFE6; --hero-btn:#F3EFE6; --hero-btn-ink:#1E2D28; --topbar-bg:#1F2A26; --topbar-ink:#E7E1D4;
+  --font-head:'Playfair Display',Georgia,serif; --font-body:Inter,system-ui,sans-serif;
+  --btn-radius:8px; --card-radius:10px; --hero-overlay:.35; --hero-photo:none;
+  --soft:color-mix(in srgb,var(--accent) 7%,var(--bg));
+  --border:color-mix(in srgb,var(--ink) 14%,var(--bg));
+  --muted:color-mix(in srgb,var(--ink) 55%,var(--bg));
+  --radius:var(--card-radius);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:var(--cream);line-height:1.45}
+[hidden]{display:none!important}
+body{font-family:var(--font-body);color:var(--ink);background:var(--bg);line-height:1.5}
 a{color:inherit;text-decoration:none}
 button{font:inherit;cursor:pointer}
-h1,h2,.logo{font-family:Fredoka,Nunito,sans-serif}
+h1,h2,.logo{font-family:var(--font-head)}
 
-.topbar{background:var(--red);color:#fff;text-align:center;font-weight:800;font-size:14px;padding:9px 16px}
+.topbar{background:var(--topbar-bg);color:var(--topbar-ink);text-align:center;font-weight:600;font-size:13px;letter-spacing:.4px;padding:9px 16px}
 
-.site-header{display:flex;align-items:center;gap:28px;padding:14px clamp(16px,4vw,48px);background:#fff;box-shadow:0 2px 0 #ECE5D6;position:sticky;top:0;z-index:10}
+.site-header{display:flex;align-items:center;gap:28px;padding:14px clamp(16px,4vw,48px);background:var(--surface);box-shadow:0 1px 0 var(--border);position:sticky;top:0;z-index:10}
 .logo{font-weight:700;font-size:36px;letter-spacing:.5px}
-.logo i{font-style:normal;color:#2BD10C}
-.main-nav{display:flex;gap:24px;font-weight:800;font-size:16px;flex:1}
-.main-nav a.active{box-shadow:inset 0 -4px 0 var(--neon)}
-.search{display:flex;gap:8px;align-items:center;background:#F3EEE4;border-radius:999px;padding:8px 16px;width:220px}
+.logo i{font-style:normal;color:var(--accent)}
+.main-nav{display:flex;gap:24px;font-weight:600;font-size:15px;flex:1}
+.main-nav a.active{box-shadow:inset 0 -2px 0 var(--accent)}
+.search{display:flex;gap:8px;align-items:center;background:var(--soft);border-radius:var(--btn-radius);padding:8px 16px;width:220px}
 .search input{border:0;background:transparent;font:inherit;outline:none;width:100%}
-.cart{background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-weight:800;white-space:nowrap}
+.cart{background:var(--accent);color:var(--accent-ink);border-radius:var(--btn-radius);padding:10px 18px;font-weight:600;white-space:nowrap}
 
-.hero{position:relative;min-height:470px;overflow:hidden;background:linear-gradient(var(--forest-1) 75%,var(--cream) 75%)}
+.hero{position:relative;min-height:470px;overflow:hidden;background:var(--hero-bg);color:var(--hero-ink);display:flex;align-items:center}
 .hero-scene{position:absolute;inset:0 0 -2px 0;width:100%;height:calc(100% + 2px)}
-.hero-text{position:relative;padding:56px clamp(20px,6vw,72px) 110px;max-width:640px;color:#fff}
-.hero-label{display:inline-block;background:var(--powder);color:var(--ink);font-weight:800;font-size:13px;letter-spacing:2px;padding:6px 14px;border-radius:999px}
-.hero h1{font-weight:600;font-size:clamp(40px,6vw,64px);line-height:1.02;margin:18px 0 16px}
-.hero p{font-size:19px;opacity:.92;margin-bottom:26px}
+.hero::before{content:"";position:absolute;inset:0;background:var(--hero-photo) center/cover no-repeat;display:none}
+.hero::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--hero-overlay);display:none}
+.hero-text{position:relative;z-index:1;padding:56px clamp(20px,6vw,72px) 72px;max-width:680px}
+.hero-label{display:inline-block;color:inherit;font-weight:600;font-size:12px;letter-spacing:3px;text-transform:uppercase;padding:6px 0;border-bottom:1px solid currentColor}
+.hero h1{font-weight:500;font-size:clamp(36px,5.2vw,60px);line-height:1.1;margin:18px 0 16px}
+.hero p{font-size:18px;opacity:.88;margin-bottom:28px;max-width:520px}
 .hero-actions{display:flex;flex-wrap:wrap;gap:14px}
-.btn-primary{display:inline-block;background:var(--neon);color:var(--forest-1);font-weight:800;font-size:18px;padding:15px 30px;border-radius:999px;box-shadow:0 6px 0 var(--neon-shadow)}
-.btn-outline{display:inline-block;color:#fff;font-weight:800;font-size:18px;padding:12px 26px;border-radius:999px;border:3px solid #fff}
+.btn-primary{display:inline-block;background:var(--accent);color:var(--accent-ink);border:2px solid var(--accent);font-weight:600;font-size:16px;letter-spacing:.3px;padding:13px 28px;border-radius:var(--btn-radius)}
+.btn-outline{display:inline-block;color:var(--hero-ink);font-weight:600;font-size:16px;letter-spacing:.3px;padding:13px 26px;border-radius:var(--btn-radius);border:2px solid currentColor}
+.hero .btn-primary{background:var(--hero-btn);border-color:var(--hero-btn);color:var(--hero-btn-ink)}
+.d-btn-obrys .btn-primary{background:transparent;color:var(--accent)}
+.d-btn-obrys .hero .btn-primary{background:transparent;color:var(--hero-btn)}
+.d-btn-shadow .btn-primary{box-shadow:0 5px 0 color-mix(in srgb,var(--accent) 60%,#000)}
+.d-btn-shadow .hero .btn-primary{box-shadow:0 5px 0 color-mix(in srgb,var(--hero-btn) 60%,#000)}
+/* úvodní část podle Designu */
+.d-hero-ilustrace .hero{background:linear-gradient(var(--hero-bg) 75%,var(--bg) 75%);align-items:flex-start}
+.d-hero-ilustrace .hero-text{padding-bottom:110px}
+.d-hero-tlumena .hero-scene{opacity:.16;filter:grayscale(1)}
+.d-hero-barva .hero-scene,.d-hero-foto .hero-scene{display:none}
+.d-hero-foto .hero::before,.d-hero-foto .hero::after{display:block}
+.d-height-nizka .hero{min-height:360px}.d-height-vysoka .hero{min-height:620px}
+.d-align-stred .hero{justify-content:center;text-align:center}
+.d-align-stred .hero-text{margin:0 auto}.d-align-stred .hero p{margin-left:auto;margin-right:auto}
+.d-align-stred .hero-actions{justify-content:center}
 
 .section{padding:34px clamp(16px,4vw,48px) 0}
-.section h2{font-weight:600;font-size:30px;margin-bottom:18px}
+.section h2{font-weight:500;font-size:30px;margin-bottom:18px}
 .themes{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.theme{text-align:center;font-weight:800;font-size:17px}
-.theme .circle{width:clamp(96px,12vw,150px);aspect-ratio:1;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 0 rgba(31,58,36,.12);transition:transform .15s}
+.theme{text-align:center;font-weight:600;font-size:16px}
+.theme .circle{width:clamp(96px,12vw,150px);aspect-ratio:1;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 0 rgba(0,0,0,.08);transition:transform .15s}
 .theme:hover .circle{transform:translateY(-4px)}
 .theme svg{width:45%}
-.ages{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 24px;background:var(--sage-light);border-radius:20px;padding:16px 22px}
-.ages b{font-family:Fredoka;font-size:20px;font-weight:600;margin-right:12px}
-.ages a{background:#fff;border-radius:999px;padding:9px 20px;font-weight:800;font-size:15px;border:2px solid var(--border);color:var(--ink)}
-.ages a:hover{border-color:var(--green)}
+.ages{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 24px;background:var(--soft);border-radius:var(--card-radius);padding:16px 22px}
+.ages b{font-family:var(--font-head);font-size:20px;font-weight:600;margin-right:12px}
+.ages a{background:var(--surface);border-radius:var(--btn-radius);padding:8px 18px;font-weight:600;font-size:15px;border:1px solid var(--border);color:var(--ink)}
+.ages a:hover{border-color:var(--accent)}
 
 .products{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
-.card{background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:0 4px 18px rgba(31,58,36,.08)}
+.card{background:var(--surface);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.05)}
 .card .pic{height:210px;position:relative;display:flex;align-items:center;justify-content:center}
 .card .pic svg{width:150px}
-.badge{position:absolute;left:14px;top:14px;color:#fff;font-weight:800;font-size:12px;padding:5px 11px;border-radius:999px}
-.badge.novinka{background:#4E8F5A}.badge.rucni-vyroba{background:#C9764F}.badge.tip-na-darek{background:var(--green)}.badge.doprodej{background:#C8553D}
-.fav{position:absolute;right:14px;top:10px;font-size:22px;background:#fff;border:0;width:38px;height:38px;border-radius:50%;color:var(--ink)}
+.badge{position:absolute;left:14px;top:14px;color:#fff;font-weight:600;font-size:11px;letter-spacing:.6px;text-transform:uppercase;padding:5px 10px;border-radius:var(--btn-radius)}
+.badge.novinka{background:var(--accent);color:var(--accent-ink)}.badge.rucni-vyroba{background:#9A6B4F}.badge.tip-na-darek{background:var(--ink)}.badge.doprodej{background:#B4533E}
+.fav{position:absolute;right:14px;top:10px;font-size:20px;background:var(--surface);border:0;width:38px;height:38px;border-radius:50%;color:var(--ink)}
 .card .meta{padding:14px 18px 18px}
-.card h3{font-size:17px;font-weight:800}
+.card h3{font-size:16px;font-weight:600}
 .card .brand{font-size:13px;color:var(--muted)}
 .card .row{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
-.card .price{font-size:19px;font-weight:800;color:var(--terracotta)}
+.card .price{font-size:17px;font-weight:600;color:var(--price)}
 .dots i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-left:5px;border:2px solid #fff;box-shadow:0 0 0 1px #ccc}
 
-.trust{display:flex;flex-wrap:wrap;justify-content:space-around;gap:12px;margin:34px clamp(16px,4vw,48px) 30px;background:var(--ink);color:#fff;border-radius:22px;padding:20px;font-weight:800;font-size:16px}
-.trust span::before{content:"✦ ";color:var(--neon)}
+.trust{display:flex;flex-wrap:wrap;justify-content:space-around;gap:12px;margin:44px clamp(16px,4vw,48px) 30px;background:var(--soft);color:var(--ink);border-radius:var(--card-radius);padding:20px;font-weight:600;font-size:15px}
+.trust span::before{content:"✦ ";color:var(--accent)}
 .site-footer{text-align:center;color:var(--muted);font-size:14px;padding:0 16px 30px}
 
 .notfound main{min-height:100vh;display:grid;place-content:center;text-align:center;gap:16px;padding:24px}
@@ -73,7 +94,8 @@ h1,h2,.logo{font-family:Fredoka,Nunito,sans-serif}
   .card .pic{height:160px}.card .pic svg{width:110px}
 }
 @media (max-width:520px){
-  .hero-text{padding-bottom:180px}
+  .d-hero-ilustrace .hero-text{padding-bottom:180px}
+  .hero{min-height:420px}
   .products{grid-template-columns:1fr 1fr}
   .card h3{font-size:15px}
 }
@@ -85,34 +107,53 @@ span.fav{display:flex;align-items:center;justify-content:center}
 
 /* stránka produktu */
 .product-page{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;padding:34px clamp(16px,4vw,48px)}
-.gallery .main{border-radius:var(--radius);aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--sage-light)}
+.gallery .main{border-radius:var(--radius);aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--soft)}
 .gallery .main img{width:100%;height:100%;object-fit:cover}.gallery .main svg{width:55%}
-.thumbs{display:flex;gap:10px;margin-top:12px}.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:12px;cursor:pointer;border:3px solid transparent}.thumbs img.on{border-color:var(--neon)}
-.pinfo h1{font-size:clamp(30px,4vw,44px);font-weight:600;line-height:1.1;margin:10px 0 6px}
+.thumbs{display:flex;gap:10px;margin-top:12px}.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:12px;cursor:pointer;border:3px solid transparent}.thumbs img.on{border-color:var(--accent)}
+.pinfo h1{font-size:clamp(32px,4vw,48px);font-weight:500;line-height:1.1;margin:10px 0 6px}
 .pinfo .brand{color:var(--muted);font-weight:700}
-.pinfo .price{font-size:30px;font-weight:800;color:var(--terracotta);margin:14px 0}
+.pinfo .price{font-size:28px;font-weight:600;color:var(--price);margin:14px 0}
 .pinfo .desc{font-size:17px;margin-bottom:20px}
 .opt{margin:16px 0}.opt b{display:block;margin-bottom:8px}
 .opt .choices{display:flex;flex-wrap:wrap;gap:10px}
-.opt button{background:#fff;border:2px solid var(--border);border-radius:999px;padding:8px 18px;font-weight:800;color:var(--ink)}
-.opt button.on{border-color:var(--ink);background:var(--sage-light)}
+.opt button{background:var(--surface);border:1px solid var(--border);border-radius:var(--btn-radius);padding:8px 18px;font-weight:600;color:var(--ink)}
+.opt button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--soft)}
 .opt button:disabled{opacity:.4;text-decoration:line-through;cursor:not-allowed}
 .opt .swatch{width:16px;height:16px;border-radius:50%;display:inline-block;vertical-align:-3px;margin-right:8px;box-shadow:0 0 0 1px #ccc}
-.stock{font-weight:700;margin:8px 0 18px}.stock.ok{color:var(--green)}.stock.no{color:#C8553D}
+.stock{font-weight:700;margin:8px 0 18px}.stock.ok{color:var(--accent)}.stock.no{color:#C8553D}
 .btn-primary[disabled]{opacity:.55;cursor:not-allowed;box-shadow:none}
-.details{margin-top:26px;border-top:1px solid #ECE5D6}
-.details div{padding:12px 0;border-bottom:1px solid #ECE5D6}.details dt{font-weight:800}.details dd{color:#4A5A47}
-.back{display:inline-block;margin:20px clamp(16px,4vw,48px) 0;font-weight:800}
+.details{margin-top:26px;border-top:1px solid var(--border)}
+.details div{padding:12px 0;border-bottom:1px solid var(--border)}.details dt{font-weight:600}.details dd{color:var(--muted)}
+.back{display:inline-block;margin:20px clamp(16px,4vw,48px) 0;font-weight:600}
 @media (max-width:900px){.product-page{grid-template-columns:1fr;gap:20px}}
-.theme.on .circle{box-shadow:0 0 0 5px var(--neon),0 8px 0 rgba(31,58,36,.12)}
-.show-all{font-family:Nunito,sans-serif;font-size:16px;font-weight:800;color:var(--green);margin-left:12px}
+.theme.on .circle{box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--accent)}
+.show-all{font-family:var(--font-body);font-size:15px;font-weight:600;color:var(--accent);margin-left:12px}
 #produkty{scroll-margin-top:90px}
 .ages[hidden]{display:none}
-.ages a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ages a.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .cat-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:-4px 0 20px}
 .cat-tabs:empty{display:none}
-.cat-tabs a{padding:10px 20px;border-radius:999px;background:#fff;border:2px solid var(--border);font-weight:800;font-size:16px;color:var(--ink)}
-.cat-tabs a:hover{border-color:var(--green)}
-.cat-tabs a.on{background:var(--green);border-color:var(--green);color:#fff}
+.cat-tabs a{padding:9px 18px;border-radius:var(--btn-radius);background:var(--surface);border:1px solid var(--border);font-weight:600;font-size:15px;color:var(--ink)}
+.cat-tabs a:hover{border-color:var(--accent)}
+.cat-tabs a.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .cat-tabs small{font-weight:700;opacity:.65;margin-left:4px}
-.empty{grid-column:1/-1;color:var(--muted,#5b6b5e)}
+.empty{grid-column:1/-1;color:var(--muted)}
+
+/* Témata podle Designu: kruhy (původní) / karty / jen text */
+.d-themecolors-jednotne .theme .circle{background:var(--accent)!important;color:var(--accent)!important}
+.d-noicons .theme svg{display:none}
+.d-themes-karty .themes{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.d-themes-karty .theme{text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-height:150px;padding:20px 22px;border-radius:var(--card-radius);background:var(--soft);border:1px solid var(--border);transition:border-color .15s,transform .15s;position:relative;overflow:hidden}
+.d-themes-karty .theme:hover{border-color:var(--accent);transform:translateY(-2px)}
+.d-themes-karty .theme .circle{position:absolute;top:18px;right:18px;width:46px;margin:0;box-shadow:none;transform:none!important}
+.d-themes-karty .theme span{font-family:var(--font-head);font-size:21px;font-weight:500;line-height:1.15}
+.d-themes-karty .theme span::after{content:"Prohlédnout →";display:block;font-family:var(--font-body);font-size:13px;font-weight:600;letter-spacing:.3px;color:var(--accent);margin-top:8px}
+.d-themes-karty.d-themecolors-barvy .theme{border-left:6px solid var(--theme-color)}
+.d-themes-karty .theme.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.d-themes-text .themes{display:flex;flex-wrap:wrap;gap:10px}
+.d-themes-text .theme .circle{display:none}
+.d-themes-text .theme{padding:10px 20px;border:1px solid var(--border);border-radius:var(--btn-radius);background:var(--surface);font-size:15px}
+.d-themes-text .theme:hover{border-color:var(--accent)}
+.d-themes-text .theme.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.d-themes-text.d-themecolors-barvy .theme{box-shadow:inset 4px 0 0 var(--theme-color)}
+@media (max-width:900px){.d-themes-karty .themes{grid-template-columns:1fr 1fr}.d-themes-karty .theme{min-height:120px;padding:64px 16px 16px}.d-themes-karty .theme span{font-size:20px}}

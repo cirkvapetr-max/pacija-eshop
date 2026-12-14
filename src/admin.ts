@@ -10,6 +10,7 @@ const TABLES: Record<string, string[]> = {
 };
 
 const MAX_IMAGE = 1_500_000; // bajtů; administrace fotky předem zmenší
+const SEASONS = ["zima", "jaro", "leto", "podzim"];
 
 function pick(table: string, body: any) {
   const cols = TABLES[table].filter((c) => c in body);
@@ -25,7 +26,7 @@ export async function handleAdmin(request: Request, env: Env, url: URL, email: s
     if (parts[0] === "me") return json({ email });
 
     if (parts[0] === "overview" && method === "GET") {
-      const [collections, subcollections, brands, products, placements, variants, images] = await Promise.all([
+      const [collections, subcollections, brands, products, placements, variants, images, designs] = await Promise.all([
         db.prepare("SELECT * FROM collections ORDER BY year DESC, id DESC").all(),
         db.prepare("SELECT * FROM subcollections ORDER BY collection_id, sort, id").all(),
         db.prepare("SELECT * FROM brands ORDER BY name").all(),
@@ -33,11 +34,37 @@ export async function handleAdmin(request: Request, env: Env, url: URL, email: s
         db.prepare("SELECT * FROM product_placements").all(),
         db.prepare("SELECT * FROM variants ORDER BY product_id, id").all(),
         db.prepare("SELECT id, product_id, sort FROM images ORDER BY product_id, sort, id").all(),
+        db.prepare("SELECT season, data FROM designs").all<any>(),
       ]);
       return json({
         collections: collections.results, subcollections: subcollections.results, brands: brands.results,
         products: products.results, placements: placements.results, variants: variants.results, images: images.results,
+        designs: Object.fromEntries(designs.results.map((d: any) => { try { return [d.season, JSON.parse(d.data)]; } catch { return [d.season, {}]; } })),
       });
+    }
+
+    // Design: vzhled sezóny (barvy, písma, úvodní fotka…). Hodnoty kontroluje public/design.js při zobrazení.
+    if (parts[0] === "design" && SEASONS.includes(parts[1]) && method === "PUT") {
+      const text = await request.text();
+      if (text.length > 20_000) return err("Příliš velká data");
+      const body = JSON.parse(text);
+      if (!body || typeof body !== "object" || Array.isArray(body)) return err("Chybí data");
+      await db.prepare("INSERT INTO designs (season, data, updated_at) VALUES (?, ?, datetime('now')) ON CONFLICT(season) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at")
+        .bind(parts[1], JSON.stringify(body)).run();
+      // úklid: nahrané úvodní fotky, které žádná sezóna nepoužívá (starší než den)
+      const used = (await db.prepare("SELECT data FROM designs").all<any>()).results
+        .map((d: any) => { try { return Number(JSON.parse(d.data).hero_image) || 0; } catch { return 0; } }).filter(Boolean);
+      await db.prepare(`DELETE FROM design_images WHERE created_at < datetime('now', '-1 day')${used.length ? ` AND id NOT IN (${used.map(() => "?").join(",")})` : ""}`)
+        .bind(...used).run();
+      return json({ ok: true });
+    }
+    if (parts[0] === "design-images" && method === "POST") {
+      const mime = request.headers.get("content-type") || "";
+      if (!/^image\/(webp|jpeg|png)$/.test(mime)) return err("Podporované formáty: WebP, JPEG, PNG");
+      const buf = await request.arrayBuffer();
+      if (buf.byteLength > MAX_IMAGE) return err("Fotka je moc velká");
+      const r = await db.prepare("INSERT INTO design_images (mime, data) VALUES (?, ?)").bind(mime, buf).run();
+      return json({ id: r.meta.last_row_id });
     }
 
     const table = parts[0];
